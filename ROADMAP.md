@@ -118,7 +118,7 @@ third party — a variable, an RPC, anything published. If it can, this becomes 
 program. Until then the second panel is right, because guessing at an internal would break on
 every iTerm2 release.
 
-## 8. Per-host settings
+## 6. Per-host settings
 
 v0.6.0 reads hosts from a file, one per line, and refuses anything after a host name so the syntax
 is free. Per-host settings (a different iTerm2 profile, remote command or ssh arguments) are
@@ -127,14 +127,14 @@ command's quoting decided first: it has spaces and goes through two shells (see 
 Reading hosts from `~/.ssh/config` with a marker is the other half of the original entry, and
 probably not worth a parser for ssh's config grammar.
 
-## 9. The panel polls itself every five seconds
+## 7. The panel polls itself every five seconds
 
 A full page reload on a timer is the simplest thing that works and it is wasteful: it re-renders
 while nothing has changed, and a click landing during a reload is lost (worked around by
 cancelling the timer). Server-sent events over the same loopback server would remove both, and
 `Registry.Changed()` already exists to drive them.
 
-## 10. A reconnect that keeps failing is only in a terminal the user may not watch
+## 8. A reconnect that keeps failing is only in a terminal the user may not watch
 
 Since v0.6.1 `watch` warns once, after five failed reconnects (about half a minute), naming the
 API setting and the Automation permission. That warning goes to `watch`'s stderr, which is
@@ -142,7 +142,7 @@ wherever `watch` was started, often a terminal nobody is looking at. A macOS not
 reach the user. Whether it is worth it, and what the failure actually looks like from a process
 iTerm2 did not launch, needs a real run (entry 1).
 
-## 11. `Link` duplicates what iterm2-go's `Persistent` now does
+## 9. `Link` duplicates what iterm2-go's `Persistent` now does
 
 `bridge.Link` reconnects, re-registers the panel and answers `ErrITermUnavailable` while iTerm2 is
 away, because iterm2-go v0.3.0's `Persistent` had no typed methods. v0.4.0 has them, and the
