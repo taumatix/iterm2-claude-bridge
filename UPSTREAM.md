@@ -196,14 +196,14 @@ unrefreshed pin cannot hide.
 
 ## What is and is not verified
 
-**Verified against the real thing.** The tmux behaviours above, in a live tmux
+Verified against the real thing. The tmux behaviours above, in a live tmux
 session. The hook recording a status from inside a real tmux pane, end to end
 through the built binary. The shell quoting, by running the command this program
 builds through a real `/bin/sh` with a stub `tmux` that reports exactly what it
 received — which is how the missing quotes around tmux's `;` separator were found,
 after a string-level test had blessed the broken version.
 
-That quoting check ran against **one** shell until 2026-09-26, and there are two.
+That quoting check ran against one shell until 2026-09-26, and there are two.
 iTerm2 parses a profile's Command before ssh exists, so the quoting meant for the
 remote shell was consumed locally and a session name containing `$(…)` ran on the
 Mac. The check now starts from the string iTerm2 is given and goes through both —
@@ -211,7 +211,7 @@ the local shell, then a stub ssh that joins its arguments as ssh(1) says it does
 then the remote shell. Starting a test one layer in is how a real injection sat
 under a green suite for three releases.
 
-**Established by one real run, not by a test.** A user ran v0.1.0 against a real
+Established by one real run, not by a test. A user ran v0.1.0 against a real
 iTerm2 on 2026-09-26 and reported that clicking a row said "that session is no
 longer being reported". That sentence can only be produced by the panel's own
 error box, after a `POST /open` was served and answered 404 — so reaching it
@@ -226,7 +226,7 @@ can repeat. It is recorded because the alternative is to keep calling those
 parts unknown when something is now known about them, not because it is
 equivalent to a test.
 
-**A second real run, on 2026-09-26, opened a tab.** The v0.1.1 fix let a click
+A second real run, on 2026-09-26, opened a tab. The v0.1.1 fix let a click
 through, and the user reported the two things that were then wrong: the tab
 opened in a *new window*, and `ssh` ran without the environment their dotfiles
 build, so `SSH_AUTH_SOCK` was unset. Both reports are evidence that the rest
@@ -235,9 +235,9 @@ make the new tab run the ssh command rather than a plain shell, and `ssh` itself
 runs. That settles two more of that entry's unknowns, and again by inference
 from what was reported rather than from a run observed here.
 
-**Still not verified.**
+Still not verified.
 
-- **iTerm2.** No test has talked to iTerm2. The API is off until a human enables
+- iTerm2. No test has talked to iTerm2. The API is off until a human enables
   it in Settings > General > Magic, and this host also denies Apple Events to its
   shell, so even the cookie exchange cannot run here. The panel and the
   tab-opening are tested against a fake that records what was asked for. Three
@@ -245,9 +245,9 @@ from what was reported rather than from a run observed here.
   `"Run Command In Login Shell"` property, `CreateTabRequest.window_id` carrying
   a window read from a `FocusRequest`, and the refusal of a command containing
   `\(`. The first two are read from iTerm2's source, the third from its parser.
-- **tmux over ssh.** Whether `tmux select-window ';' attach-session` behaves over
+- tmux over ssh. Whether `tmux select-window ';' attach-session` behaves over
   `ssh -t` the way it does locally is still unreported either way.
-- **SSH.** No test has connected to a host. `sshd` is reachable on this machine but
+- SSH. No test has connected to a host. `sshd` is reachable on this machine but
   has no key authorised for it, and adding one to the user's `authorized_keys` is
   not this program's business.
 

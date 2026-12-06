@@ -2,14 +2,13 @@
 
 iTerm2's [Claude Code integration](https://iterm2.com/claude-code-integration.html) shows you
 which of your Claude sessions is working, waiting for you, or finished — for sessions running on
-your Mac. This does the same for sessions running on **another machine, inside tmux, over SSH**,
+your Mac. This does the same for sessions running on another machine, inside tmux, over SSH,
 and opens a tab that SSHes in and attaches when you click one.
 
 [![CI](https://github.com/taumatix/iterm2-claude-bridge/actions/workflows/ci.yml/badge.svg)](https://github.com/taumatix/iterm2-claude-bridge/actions/workflows/ci.yml)
 
-> **No automated test here talks to a real iTerm2 or a real SSH server.** The logic is covered
-> end to end — including the hook recording a status from inside a real tmux pane — but those two
-> edges are driven by fakes, because the machine this was built on has iTerm2's API switched off
+> No automated test here talks to a real iTerm2 or a real SSH server. The hook recording a status
+> from inside a real tmux pane is tested, but those two edges are driven by fakes, because the machine this was built on has iTerm2's API switched off
 > and no key authorised for its own `sshd`. One user has run v0.1.0 against a real iTerm2, which
 > is how the bug that stopped every click being served was found; what that run settled and what
 > it did not is in [what is and is not verified](UPSTREAM.md#what-is-and-is-not-verified). Read it
@@ -71,14 +70,14 @@ iterm2-claude-bridge install-hooks --write --command /usr/local/bin/iterm2-claud
 
 ### On your Mac
 
-Enable iTerm2's API: **Settings → General → Magic → Enable Python API**. Then:
+Enable iTerm2's API: Settings → General → Magic → Enable Python API. Then:
 
 ```sh
 iterm2-claude-bridge watch --host build-box --host gpu-box
 ```
 
-The first run raises an iTerm2 permission prompt. The panel appears in the toolbelt — if you
-cannot see it, open **View → Toolbelt**.
+The first run raises an iTerm2 permission prompt. The panel appears in the toolbelt. If you
+cannot see it, open View → Toolbelt.
 
 Host names are whatever your `~/.ssh/config` calls them, so that is where the login name, port,
 jump host and identity belong. For what it cannot express:
@@ -114,18 +113,19 @@ One row per Claude session, ordered so the ones wanting you come first:
 | **idle** | finished responding |
 | **ended** | the session has gone; the row disappears shortly after |
 
-A row also shows how long ago its status last changed. A **working** session reports on every
-tool call, so one that has said nothing for ten minutes has most likely lost its hook (Claude was
+A row also shows how long ago its status last changed. A working session reports on every tool
+call, so one that has said nothing for ten minutes has most likely lost its hook (Claude was
 killed, or the machine slept). Its row then reads `working? · no update for 12m`, with a hollow dot,
 so a stale status does not pass for a current one. Change the threshold with
-`watch --stale-after 30m`, or turn it off with `--stale-after 0`. A session on a host that checks its Claude process (v0.4.0
-or later, which says so when it connects) is never marked: if Claude exits there, the row ends
-instead, so a long quiet turn is just a long turn. A session whose Claude
-exits without saying so (killed, crashed) is noticed on its host instead: the hook records which
-Claude process it ran for, and `stream` checks every ten seconds (`stream --check-processes`) and
-reports the session ended once that process is gone. That needs both halves at v0.4.0 or later,
-and from v0.5.0 the panel names any host whose remote half is older than the Mac's, so a stale
-remote does not quietly show less.
+`watch --stale-after 30m`, or turn it off with `--stale-after 0`.
+
+A session on a host that checks its Claude process (v0.4.0 or later, which says so when it
+connects) is never marked stale. If Claude exits there, the row ends instead, so a long quiet turn
+is just a long turn. A session whose Claude exits without saying so (killed, crashed) is noticed
+on its host: the hook records which Claude process it ran for, and `stream` checks every ten
+seconds (`stream --check-processes`) and reports the session ended once that process is gone. That
+needs both halves at v0.4.0 or later, and from v0.5.0 the panel names any host whose remote half
+is older than the Mac's, so a stale remote does not quietly show less.
 
 Each row shows the host and working directory. Clicking one brings up its tab, opening
 `ssh <host> -t tmux select-window -t <window> ';' attach-session -t <session>` if there is none.
@@ -138,8 +138,8 @@ window.
 New tabs are tagged with an iTerm2 session variable (`user.iterm2ClaudeBridge`), so clicking the
 same row twice brings the existing tab forward rather than opening another. That survives
 restarting the bridge, because the tag is read back from iTerm2 rather than remembered. A tab
-somebody *else* opened — one where you attached to the same tmux session by hand — is not
-recognised, so clicking opens a second one — [ROADMAP.md](ROADMAP.md), *Only a tab this program
+somebody else opened, such as one where you attached to the same tmux session by hand, is not
+recognised, so clicking opens a second one. See [ROADMAP.md](ROADMAP.md), *Only a tab this program
 opened can be found again*.
 
 `ssh` runs through your login shell, interactively, so `~/.zshrc` and friends are sourced before
@@ -166,7 +166,7 @@ see [ROADMAP.md](ROADMAP.md).
 
 ## Security
 
-- The panel listens on **loopback only** and requires a random token, which iTerm2 receives in
+- The panel listens on loopback only and requires a random token, which iTerm2 receives in
   the tool's URL. Loopback alone would not be enough: any web page you visit can POST to
   `127.0.0.1`.
 - Working directories and tmux session names come from another machine, so the panel escapes
@@ -189,6 +189,6 @@ covered only by fakes, and [UPSTREAM.md](UPSTREAM.md) says exactly what that lea
 
 ## Licence
 
-**[GPL-2.0-or-later](LICENSE)** — copyleft. It links [iterm2-go](https://github.com/taumatix/iterm2-go),
+[GPL-2.0-or-later](LICENSE), a copyleft licence. It links [iterm2-go](https://github.com/taumatix/iterm2-go),
 which carries a verbatim copy of iTerm2's `api.proto` and is GPL-2.0-or-later for that reason, so
 this cannot be more permissive. Read the licence before depending on it.
