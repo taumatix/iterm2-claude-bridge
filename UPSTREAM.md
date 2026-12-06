@@ -251,5 +251,6 @@ Still not verified.
   has no key authorised for it, and adding one to the user's `authorized_keys` is
   not this program's business.
 
-Both are `ROADMAP.md`, *What two real runs have not reached yet*, and the README
-says so where a user will see it.
+The iTerm2 and tmux items are also in `ROADMAP.md`, *What two real runs have not
+reached yet*; the SSH item is not. The README links to this section where a user
+will see it.

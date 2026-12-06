@@ -24,7 +24,7 @@ func TestTheHostsFileListsOneHostPerLine(t *testing.T) {
 	assert.Equal(t, []string{"build-box", "gpu-box", "laptop-2"}, hosts)
 }
 
-// Anything after a host name is reserved for per-host settings (ROADMAP 8b), so
+// Anything after a host name is reserved for per-host settings (ROADMAP.md, *Per-host settings*), so
 // it is refused now rather than silently ignored and later given a meaning.
 func TestTheHostsFileRefusesMoreThanAHostOnALine(t *testing.T) {
 	path := writeHosts(t, "build-box\ngpu-box profile=Dark\n")
