@@ -4,8 +4,8 @@ Ordered by how much each entry limits real use. The top is the next thing worth 
 there is a reason to say otherwise.
 
 The numbers are the order and nothing else: inserting an entry renumbers everything below it, so
-anything outside this file — the README, a changelog entry, an issue — refers to an entry **by its
-title**. A reference by number was wrong twice within a day of being written.
+anything outside this file — the README, a changelog entry, an issue — refers to an entry by its
+title. A reference by number was wrong twice within a day of being written.
 
 ## 1. What two real runs have not reached yet
 
@@ -70,7 +70,7 @@ program's own tag, and both cases fall out.
 
 Two costs to establish before building it:
 
-- tmux's `allow-passthrough` is **off** by default (verified on tmux 3.7c, 2026-09-26: `show -gpA`
+- tmux's `allow-passthrough` is off by default (verified on tmux 3.7c, 2026-09-26: `show -gpA`
   reports `allow-passthrough* off`), and the sequence has to be wrapped as `\ePtmux;...\e\\` to get
   through. So this asks the user to change a tmux setting, which the README must say plainly.
 - Whether the sequence survives `ssh` and reaches iTerm2 as a session variable at all has not been
@@ -81,9 +81,9 @@ Two costs to establish before building it:
 iTerm2's own integration puts three sessions one click apart — Chat, Diff and Code Review — and a
 remote session gets none of them. That is the gap a user notices immediately after clicking works.
 
-The mechanism is iTerm2's **Workgroups** (Settings > Arrangements > Workgroups): a Workgroup builds
-a set of related sessions from one, and each Peer carries a Profile, a Mode — Regular, **Diff** or
-**Code Review** — a Command, a Name and a shortcut. The two modes needed are named modes iTerm2
+The mechanism is iTerm2's Workgroups (Settings > Arrangements > Workgroups): a Workgroup builds
+a set of related sessions from one, and each Peer carries a Profile, a Mode (Regular, Diff or
+Code Review), a Command, a Name and a shortcut. The two modes needed are named modes iTerm2
 already has, so this is configuration rather than a new panel.
 
 It is not reachable from here, though: `proto/api.proto` at gnachman/iTerm2 master on 2026-09-26
@@ -111,7 +111,7 @@ entry is small or is a request to George Nachman.
 
 Remote sessions appear in their own toolbelt tool beside iTerm2's Session Status, so a user
 watching both local and remote Claude sessions reads two lists. That is a workaround for iTerm2
-documenting no extension point, not a design.
+documenting no extension point.
 
 Worth asking George Nachman whether the Session Status tool could accept sessions reported by a
 third party — a variable, an RPC, anything published. If it can, this becomes a much smaller
