@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guides | iterm2-claude-bridge</title>
+  <meta name="description" content="Read the panel, watch several hosts, use a jump host, upgrade, uninstall, and fix what does not show up.">
+  <link rel="canonical" href="https://iterm2-claude-bridge.taumatix.dev/guides/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <meta property="og:title" content="iterm2-claude-bridge: remote Claude Code sessions in iTerm2">
+  <meta property="og:description" content="See which Claude Code sessions on your remote hosts are working, waiting or idle, in an iTerm2 toolbelt panel, and click one to attach to its tmux session over SSH.">
+  <meta property="og:image" content="https://taumatix.dev/assets/og.png">
+  <meta property="og:url" content="https://iterm2-claude-bridge.taumatix.dev/guides/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/docs.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/">
+      <img src="/assets/logo.png" width="32" height="32" alt="">
+      iterm2-claude-bridge <small>by Taumatix</small>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="/getting-started/">Get started</a>
+      <a href="/guides/">Guides</a>
+      <a href="/reference/">Reference</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+    <div class="header-actions">
+      <a class="btn" href="https://github.com/taumatix/iterm2-claude-bridge">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+      <button class="btn icon-btn" id="theme" type="button" aria-label="Toggle colour theme">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1a7 7 0 1 0 0 14V1z"/><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main>
+<div class="wrap docs">
+  <aside class="side">
+    <details open>
+      <summary>Documentation</summary>
+      <ul>
+        <li><a href="/">Overview</a></li>
+        <li><a href="/getting-started/">Get started</a></li>
+        <li><a href="/guides/" aria-current="page">Guides</a></li>
+        <li><a href="/reference/">Reference</a></li>
+        <li><a href="/how-it-works/">How it works</a></li>
+        <li><a href="/limits/">Limits and stability</a></li>
+        </ul>
+    </details>
+  </aside>
+  <article class="content">
+    <h1>Guides</h1>
+    <nav class="toc" aria-label="On this page"><a href="#read-the-panel">Read the panel</a><a href="#watch-several-hosts">Watch several hosts</a><a href="#use-a-jump-host-another-user-or-port">Use a jump host, another user or port</a><a href="#nothing-is-recorded-on-the-host">Nothing is recorded on the host</a><a href="#a-hosts-rows-never-appear">A host's rows never appear</a><a href="#upgrade">Upgrade</a><a href="#uninstall">Uninstall</a></nav>
+    <h2 id="read-the-panel">Read the panel</h2>
+<p>Rows that need you come first, then working, idle and ended.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>needs you</td>
+<td>Claude sent a notification or asked for a permission decision</td>
+</tr>
+<tr>
+<td>working</td>
+<td>a prompt was submitted or a tool is running</td>
+</tr>
+<tr>
+<td>idle</td>
+<td>the session has started, or Claude finished responding</td>
+</tr>
+<tr>
+<td>ended</td>
+<td>the session is over; the row goes after 30 seconds</td>
+</tr>
+</tbody>
+</table></div>
+<p>The time beside the status is how long ago the host last reported anything for that session. The
+panel redraws every five seconds. Hovering over a row shows its tmux session.</p>
+<p>A row reading <code>working? · no update for 12m</code>, with a hollow dot, has been silent for longer than
+<code>--stale-after</code> (10 minutes). Claude may have been killed or the machine may have gone to sleep.
+Rows are not marked this way when the host checks the Claude process itself, which needs v0.5.0 or
+later there.</p>
+<h2 id="watch-several-hosts">Watch several hosts</h2>
+<p>Repeat <code>--host</code>, or list the hosts in <code>~/.config/iterm2-claude-bridge/hosts</code>
+(under <code>$XDG_CONFIG_HOME</code> if you set it), one per line:</p>
+<pre><code class="language-text"># ~/.config/iterm2-claude-bridge/hosts
+build-box
+gpu-box   # the big one
+</code></pre>
+<p>Then run <code>watch</code> with no <code>--host</code>. Any <code>--host</code> you do pass is added to the list. <code>--hosts-file</code>
+reads a different file.</p>
+<p><code>--remote-command</code> applies to every host. If the binary lives in different places, put it on each
+host's non-interactive <code>PATH</code>, or link it from one common location.</p>
+<p>When a host cannot be reached, its rows are removed and the others carry on. <code>watch</code> retries it,
+waiting longer each time, up to two minutes.</p>
+<h2 id="use-a-jump-host-another-user-or-port">Use a jump host, another user or port</h2>
+<p>Put it in <code>~/.ssh/config</code>; both the status stream and the tabs use it. For an option the file cannot
+express, pass it to <code>ssh</code> one argument at a time:</p>
+<pre><code class="language-sh">iterm2-claude-bridge watch --host build-box --ssh-arg -J --ssh-arg bastion
+</code></pre>
+<p><code>--ssh-arg</code> applies to every host.</p>
+<p>New tabs start <code>ssh</code> from an interactive login shell, so an <code>SSH_AUTH_SOCK</code> exported in <code>~/.zshrc</code>
+is set. The status stream uses the environment of the shell you started <code>watch</code> in.</p>
+<h2 id="nothing-is-recorded-on-the-host">Nothing is recorded on the host</h2>
+<p>Run <code>iterm2-claude-bridge list</code> there. If it is empty:</p>
+<ol>
+<li>Restart Claude Code, so that it reads the new hooks.</li>
+<li>Check the <code>command</code> in <code>~/.claude/settings.json</code>. A bare <code>iterm2-claude-bridge</code> fails when
+Claude Code's <code>PATH</code> does not include it.</li>
+<li>If you installed with <code>--state-dir</code>, pass the same <code>--state-dir</code> to <code>list</code>.</li>
+</ol>
+<p><code>install-hooks</code> does not repair an entry in place. If the first run wrote the bare name and you
+re-run it with a full path, you end up with both entries, and the bare one keeps failing. Delete the
+<code>iterm2-claude-bridge hook</code> entries from <code>settings.json</code> first. A re-run that only adds
+<code>--state-dir</code> changes nothing (<code>0 hook event(s) added</code>), so that needs the same cleanup.</p>
+<h2 id="a-hosts-rows-never-appear">A host's rows never appear</h2>
+<p>Read the output of <code>watch</code>. What <code>ssh</code> or the remote program prints is logged as
+<code>remote reported a problem</code>.</p>
+<ul>
+<li><code>command not found</code>: set <code>--remote-command</code> to the full path, as in
+<a href="/getting-started/#4-watch">Get started</a>.</li>
+<li>Authentication or host key errors: <code>ssh -o BatchMode=yes build-box true</code> has to succeed from the
+same shell.</li>
+<li>Nothing logged and no rows: run <code>list</code> on the host.</li>
+</ul>
+<h2 id="upgrade">Upgrade</h2>
+<p>Run the <code>go install</code> command again on the Mac and on each host, then restart <code>watch</code>. A host whose
+copy is older than v0.5.0 is named in a notice at the top of the panel.</p>
+<h2 id="uninstall">Uninstall</h2>
+<p>There is no uninstall command. On each host, remove the entries whose command ends in
+<code>iterm2-claude-bridge hook</code> from <code>~/.claude/settings.json</code>, then delete <code>~/.iterm2-claude-bridge</code>
+and the binary. On the Mac, stop <code>watch</code> and delete the binary and
+<code>~/.config/iterm2-claude-bridge</code>.</p>
+
+    <nav class="pager" aria-label="Pages">
+      <span><a href="/getting-started/">&larr; Get started</a></span>
+      <span><a href="/reference/">Reference &rarr;</a></span>
+    </nav>
+  </article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div>&copy; 2026 Taumatix. GPL-2.0-or-later. Not affiliated with or endorsed by iTerm2 or Anthropic.</div>
+    <nav aria-label="Footer">
+      <a href="https://github.com/taumatix/iterm2-claude-bridge">Source</a>
+      <a href="https://github.com/taumatix/iterm2-claude-bridge/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://github.com/taumatix/iterm2-claude-bridge/blob/main/UPSTREAM.md">Upstream pins</a>
+      <a href="https://github.com/taumatix/iterm2-claude-bridge/blob/main/ROADMAP.md">Roadmap</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+  </div>
+</footer>
+<script src="/assets/site.js"></script>
+<script src="/assets/docs.js"></script>
+</body>
+</html>

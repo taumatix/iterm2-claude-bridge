@@ -14,6 +14,8 @@ import (
 	"github.com/spf13/cobra"
 )
 
+//go:generate go run github.com/taumatix/taumatix.github.io/sitegen@v0.1.0 -dir ../../site
+
 // version is overridden at build time with -ldflags "-X main.version=v0.1.0".
 // Left at "dev", it is filled in from the module version `go install …@vX`
 // records in the binary, which is how the README says to install.

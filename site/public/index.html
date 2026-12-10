@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>iterm2-claude-bridge: remote Claude Code sessions in iTerm2</title>
+  <meta name="description" content="See which Claude Code sessions on your remote hosts are working, waiting or idle, in an iTerm2 toolbelt panel, and click one to attach to its tmux session over SSH.">
+  <link rel="canonical" href="https://iterm2-claude-bridge.taumatix.dev/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <meta property="og:title" content="iterm2-claude-bridge: remote Claude Code sessions in iTerm2">
+  <meta property="og:description" content="See which Claude Code sessions on your remote hosts are working, waiting or idle, in an iTerm2 toolbelt panel, and click one to attach to its tmux session over SSH.">
+  <meta property="og:image" content="https://taumatix.dev/assets/og.png">
+  <meta property="og:url" content="https://iterm2-claude-bridge.taumatix.dev/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/docs.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/">
+      <img src="/assets/logo.png" width="32" height="32" alt="">
+      iterm2-claude-bridge <small>by Taumatix</small>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="/getting-started/">Get started</a>
+      <a href="/guides/">Guides</a>
+      <a href="/reference/">Reference</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+    <div class="header-actions">
+      <a class="btn" href="https://github.com/taumatix/iterm2-claude-bridge">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+      <button class="btn icon-btn" id="theme" type="button" aria-label="Toggle colour theme">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1a7 7 0 1 0 0 14V1z"/><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main>
+<div class="hero">
+  <div class="wrap">
+    <div class="hero-copy">
+      <span class="eyebrow" data-repo="iterm2-claude-bridge"><span class="dot"></span> Experimental &middot; <span data-version>latest release</span></span>
+      <h1>Your <span class="grad">remote</span> Claude Code sessions, in iTerm2</h1>
+      <p class="lede">A toolbelt panel on your Mac lists the Claude Code sessions running on other machines and shows which ones need you. Click one to open a tab that SSHes in and attaches to its tmux session.</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="/getting-started/">Get started</a>
+        <a class="btn" href="https://github.com/taumatix/iterm2-claude-bridge">Source on GitHub</a>
+      </div>
+      <div class="install-chip mono"><span class="prompt">$</span> go install github.com/taumatix/iterm2-claude-bridge/cmd/iterm2-claude-bridge@latest</div>
+    </div>
+    <img class="hero-logo" src="/assets/logo.png" width="360" height="360" alt="Taumatix logo: a robot at the centre of a circuit, with language logos around it">
+  </div>
+</div>
+<section>
+  <div class="wrap content">
+<h2 id="what-it-is-for">What it is for</h2>
+<p>iTerm2's <a href="https://iterm2.com/claude-code-integration.html">Claude Code integration</a> shows which of
+your Claude sessions is working, waiting for you or finished. Its documentation says nothing about
+sessions on another machine. If you run Claude inside tmux on a build box or a GPU host, this adds a
+second toolbelt panel, <strong>Remote Claude</strong>, for those.</p>
+<h2 id="one-example">One example</h2>
+<p>On each remote host, install the program and add its Claude Code hooks:</p>
+<pre><code class="language-sh">go install github.com/taumatix/iterm2-claude-bridge/cmd/iterm2-claude-bridge@latest
+&quot;$(go env GOPATH)/bin/iterm2-claude-bridge&quot; install-hooks --write \
+  --command &quot;$(go env GOPATH)/bin/iterm2-claude-bridge&quot;
+</code></pre>
+<p>On your Mac, with iTerm2's Python API enabled:</p>
+<pre><code class="language-sh">go install github.com/taumatix/iterm2-claude-bridge/cmd/iterm2-claude-bridge@latest
+&quot;$(go env GOPATH)/bin/iterm2-claude-bridge&quot; watch --host build-box --host gpu-box \
+  --remote-command '$HOME/go/bin/iterm2-claude-bridge stream'
+</code></pre>
+<p>The panel lists one row per Claude session: host, working directory, and <strong>needs you</strong>, <strong>working</strong>,
+<strong>idle</strong> or <strong>ended</strong>. Clicking a row brings forward the tab already opened for that tmux session, or
+opens one that runs <code>ssh</code> and <code>tmux attach-session</code>.</p>
+<p><a href="/getting-started/">Get started</a> walks through both commands and how to check each side.</p>
+<h2 id="what-it-does-not-do">What it does not do</h2>
+<ul>
+<li>It does not add rows to iTerm2's own Session Status tool. You get two panels.</li>
+<li>It cannot attach to a Claude session that is not running under tmux. The row is shown but a click
+opens nothing.</li>
+<li>It does not find a tab you opened and attached by hand, so a click opens a second one.</li>
+<li>It does not answer permission prompts or send input to Claude. You do that in the tab.</li>
+<li>It does not open any port on the remote host. Everything goes through your SSH connection.</li>
+</ul>
+<h2 id="before-you-depend-on-it">Before you depend on it</h2>
+<p>No automated test talks to a real iTerm2 or a real SSH server. Both are stood in for by fakes. The
+reports from real use are one user's, on early versions, and cover less than the whole path.
+<a href="/limits/">Limits and stability</a> lists what is untested.</p>
+  </div>
+</section>
+<section class="alt">
+  <div class="wrap">
+    <div class="section-head"><h2>Documentation</h2></div>
+    <div class="cards">
+      <article class="card"><div class="card-top"><h3><a href="/getting-started/">Get started</a></h3></div><p>Install on a remote host and on your Mac, and check each half works.</p></article>
+      <article class="card"><div class="card-top"><h3><a href="/guides/">Guides</a></h3></div><p>Read the panel, watch several hosts, use a jump host, upgrade, uninstall, and fix what does not show up.</p></article>
+      <article class="card"><div class="card-top"><h3><a href="/reference/">Reference</a></h3></div><p>Commands, flags, files, hook events and messages.</p></article>
+      <article class="card"><div class="card-top"><h3><a href="/how-it-works/">How it works</a></h3></div><p>What runs where, how a click becomes a tab, and what is protected.</p></article>
+      <article class="card"><div class="card-top"><h3><a href="/limits/">Limits and stability</a></h3></div><p>What has not been tested, known gaps, versioning and upstream pins.</p></article>
+      </div>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div>&copy; 2026 Taumatix. GPL-2.0-or-later. Not affiliated with or endorsed by iTerm2 or Anthropic.</div>
+    <nav aria-label="Footer">
+      <a href="https://github.com/taumatix/iterm2-claude-bridge">Source</a>
+      <a href="https://github.com/taumatix/iterm2-claude-bridge/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://github.com/taumatix/iterm2-claude-bridge/blob/main/UPSTREAM.md">Upstream pins</a>
+      <a href="https://github.com/taumatix/iterm2-claude-bridge/blob/main/ROADMAP.md">Roadmap</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+  </div>
+</footer>
+<script src="/assets/site.js"></script>
+<script src="/assets/docs.js"></script>
+</body>
+</html>
