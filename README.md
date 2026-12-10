@@ -39,44 +39,52 @@ No inbound ports, no daemon to expose: the only channel is an SSH connection you
 
 ## Install
 
-Go 1.27 or newer, on both sides.
+Go 1.27.1 or newer, on both sides.
 
 ```sh
 go install github.com/taumatix/iterm2-claude-bridge/cmd/iterm2-claude-bridge@v0.6.1
 ```
 
+`go install` puts the binary in `$(go env GOPATH)/bin`, usually `~/go/bin`. Claude Code's hooks
+and a non-interactive SSH session often do not have that directory on their `PATH`, so the
+commands below use the full path.
+
 ### On each remote host
 
 ```sh
-iterm2-claude-bridge install-hooks          # prints what it would change
-iterm2-claude-bridge install-hooks --write  # merges it into ~/.claude/settings.json
+BRIDGE="$(go env GOPATH)/bin/iterm2-claude-bridge"
+"$BRIDGE" install-hooks --command "$BRIDGE"          # prints what it would change
+"$BRIDGE" install-hooks --command "$BRIDGE" --write  # merges it into ~/.claude/settings.json
 ```
 
 It prints by default because `~/.claude/settings.json` is yours and may already hold hooks this
 program knows nothing about. `--write` backs the file up to `settings.json.bak` first, keeps
-every setting it does not understand, and is safe to run twice.
+every setting it does not understand, and adds nothing when run again with the same `--command`.
+Each `--write` replaces the earlier backup, and a symlinked `settings.json` becomes a regular file.
 
 Then use Claude there inside tmux, and check it recorded something:
 
 ```sh
-iterm2-claude-bridge list
+"$BRIDGE" list
 # waiting   abc123def…   work   /srv/app
 ```
 
-If that is empty, the usual cause is `iterm2-claude-bridge` not being on the `PATH` Claude Code
-sees. Point the hook at an absolute path instead:
-
-```sh
-iterm2-claude-bridge install-hooks --write --command /usr/local/bin/iterm2-claude-bridge
-```
+If that is empty, check the `command` in `settings.json`. If it is a bare `iterm2-claude-bridge`,
+remove those hook entries before installing again with the full path: `install-hooks` would
+otherwise add a second set and leave the failing one.
 
 ### On your Mac
 
 Enable iTerm2's API: Settings → General → Magic → Enable Python API. Then:
 
 ```sh
-iterm2-claude-bridge watch --host build-box --host gpu-box
+"$(go env GOPATH)/bin/iterm2-claude-bridge" watch --host build-box --host gpu-box \
+  --remote-command '$HOME/go/bin/iterm2-claude-bridge stream'
 ```
+
+The single quotes make the remote host expand `$HOME`. Leave `--remote-command` out if the binary
+is on the `PATH` of a non-interactive SSH session there. The shorter `iterm2-claude-bridge` in the
+examples below assumes it is on your Mac's `PATH`.
 
 The first run raises an iTerm2 permission prompt. The panel appears in the toolbelt. If you
 cannot see it, open View → Toolbelt.
@@ -115,14 +123,14 @@ One row per Claude session, ordered so the ones wanting you come first:
 | **idle** | finished responding |
 | **ended** | the session has gone; the row disappears shortly after |
 
-A row also shows how long ago its status last changed. A working session reports on every tool
+A row also shows how long ago its host last reported anything for the session. A working session reports on every tool
 call, so one that has said nothing for ten minutes has most likely lost its hook (Claude was
 killed, or the machine slept). Its row then reads `working? · no update for 12m`, with a hollow dot,
 so a stale status does not pass for a current one. Change the threshold with
 `watch --stale-after 30m`, or turn it off with `--stale-after 0`.
 
-A session on a host that checks its Claude process (v0.4.0 or later, which says so when it
-connects) is never marked stale. If Claude exits there, the row ends instead, so a long quiet turn
+A session on a host that says on connecting that it checks Claude processes (v0.5.0 or later) is
+not marked stale, provided its Claude process was recorded. If Claude exits there, the row ends instead, so a long quiet turn
 is just a long turn. A session whose Claude exits without saying so (killed, crashed) is noticed
 on its host: the hook records which Claude process it ran for, and `stream` checks every ten
 seconds (`stream --check-processes`) and reports the session ended once that process is gone. That
