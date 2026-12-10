@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Limits and stability | iterm2-claude-bridge</title>
+  <meta name="description" content="What has not been tested, known gaps, versioning and upstream pins.">
+  <link rel="canonical" href="https://iterm2-claude-bridge.taumatix.dev/limits/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <meta property="og:title" content="iterm2-claude-bridge: remote Claude Code sessions in iTerm2">
+  <meta property="og:description" content="See which Claude Code sessions on your remote hosts are working, waiting or idle, in an iTerm2 toolbelt panel, and click one to attach to its tmux session over SSH.">
+  <meta property="og:image" content="https://taumatix.dev/assets/og.png">
+  <meta property="og:url" content="https://iterm2-claude-bridge.taumatix.dev/limits/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/docs.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/">
+      <img src="/assets/logo.png" width="32" height="32" alt="">
+      iterm2-claude-bridge <small>by Taumatix</small>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="/getting-started/">Get started</a>
+      <a href="/guides/">Guides</a>
+      <a href="/reference/">Reference</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+    <div class="header-actions">
+      <a class="btn" href="https://github.com/taumatix/iterm2-claude-bridge">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+      <button class="btn icon-btn" id="theme" type="button" aria-label="Toggle colour theme">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1a7 7 0 1 0 0 14V1z"/><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main>
+<div class="wrap docs">
+  <aside class="side">
+    <details open>
+      <summary>Documentation</summary>
+      <ul>
+        <li><a href="/">Overview</a></li>
+        <li><a href="/getting-started/">Get started</a></li>
+        <li><a href="/guides/">Guides</a></li>
+        <li><a href="/reference/">Reference</a></li>
+        <li><a href="/how-it-works/">How it works</a></li>
+        <li><a href="/limits/" aria-current="page">Limits and stability</a></li>
+        </ul>
+    </details>
+  </aside>
+  <article class="content">
+    <h1>Limits and stability</h1>
+    <nav class="toc" aria-label="On this page"><a href="#not-tested-against-the-real-thing">Not tested against the real thing</a><a href="#known-gaps-in-v061">Known gaps in v0.6.1</a><a href="#versions">Versions</a><a href="#what-it-is-built-against">What it is built against</a><a href="#licence">Licence</a></nav>
+    <h2 id="not-tested-against-the-real-thing">Not tested against the real thing</h2>
+<p>The tests use a real tmux, the built binary, a real shell and a real HTTP server. iTerm2 and SSH
+are fakes.</p>
+<ul>
+<li>No automated test has talked to iTerm2 or connected to an SSH server.</li>
+<li>One user ran early releases against a real iTerm2. The panel took clicks and a tab opened and ran
+<code>ssh</code>. The later fixes for what they hit (a new window in place of a tab, a missing
+<code>SSH_AUTH_SOCK</code>, a failing tmux command) have no report confirming them.</li>
+<li>Reconnecting after an iTerm2 restart, and <code>tmux</code> attach over <code>ssh -t</code>, have not been reported
+working.</li>
+<li>No minimum iTerm2 version is known.</li>
+<li>tmux 2.4 is the assumed minimum; nothing has been run against a version that old.</li>
+</ul>
+<p><a href="https://github.com/taumatix/iterm2-claude-bridge/blob/main/UPSTREAM.md">UPSTREAM.md</a> records each
+of these in detail.</p>
+<h2 id="known-gaps-in-v061">Known gaps in v0.6.1</h2>
+<ul>
+<li><strong>Reconnect delay does not reset.</strong> The wait before reconnecting to a host doubles from 1 second
+to 2 minutes, and a successful connection does not bring it back down. After several drops, a
+host can take 2 minutes to return. Restarting <code>watch</code> resets it.</li>
+<li><strong>Ended sessions are replayed.</strong> The log keeps one line for every session it has seen, so each
+time a stream connects, old ended sessions show for 30 seconds.</li>
+<li><strong>Hand-opened tabs are not found.</strong> A click opens a second tab attached to the same tmux session.</li>
+<li><strong>Sessions outside tmux</strong> are listed but cannot be opened.</li>
+<li><strong>Two panels.</strong> Local sessions stay in iTerm2's Session Status, remote ones are in Remote Claude.</li>
+<li><strong>No diff or code review panes</strong> like the ones in iTerm2's local integration.</li>
+<li><strong>No per-host settings.</strong> <code>--remote-command</code>, <code>--ssh-arg</code> and <code>--profile</code> apply to all hosts.</li>
+<li><strong>No prebuilt binaries.</strong> Install with <code>go install</code>.</li>
+</ul>
+<p>The <a href="https://github.com/taumatix/iterm2-claude-bridge/blob/main/ROADMAP.md">roadmap</a> says which of
+these are planned.</p>
+<h2 id="versions">Versions</h2>
+<p>The project follows <a href="https://semver.org/">semantic versioning</a> and is below 1.0, so a minor release
+may change behaviour or the Go packages. Read the
+<a href="https://github.com/taumatix/iterm2-claude-bridge/blob/main/CHANGELOG.md">changelog</a> before
+upgrading.</p>
+<p>The Mac and the hosts do not have to run the same version. Fields in the stream are only added, and
+unknown ones are ignored.</p>
+<h2 id="what-it-is-built-against">What it is built against</h2>
+<p>v0.6.1 uses <a href="https://github.com/taumatix/iterm2-go">iterm2-go</a> v0.6.0. It depends on Claude Code's
+hook event names, iTerm2's profile keys, tmux and OpenSSH. A renamed hook event would not raise an
+error: sessions would stop changing state. The checked versions and dates are in
+<a href="https://github.com/taumatix/iterm2-claude-bridge/blob/main/UPSTREAM.md">UPSTREAM.md</a>.</p>
+<h2 id="licence">Licence</h2>
+<p><a href="https://github.com/taumatix/iterm2-claude-bridge/blob/main/LICENSE">GPL-2.0-or-later</a>. It links
+iterm2-go, which includes iTerm2's GPL-licensed protocol definition. The reasoning is in
+<a href="https://github.com/taumatix/iterm2-claude-bridge/blob/main/NOTICE">NOTICE</a>.</p>
+
+    <nav class="pager" aria-label="Pages">
+      <span><a href="/how-it-works/">&larr; How it works</a></span>
+      <span></span>
+    </nav>
+  </article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div>&copy; 2026 Taumatix. GPL-2.0-or-later. Not affiliated with or endorsed by iTerm2 or Anthropic.</div>
+    <nav aria-label="Footer">
+      <a href="https://github.com/taumatix/iterm2-claude-bridge">Source</a>
+      <a href="https://github.com/taumatix/iterm2-claude-bridge/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://github.com/taumatix/iterm2-claude-bridge/blob/main/UPSTREAM.md">Upstream pins</a>
+      <a href="https://github.com/taumatix/iterm2-claude-bridge/blob/main/ROADMAP.md">Roadmap</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+  </div>
+</footer>
+<script src="/assets/site.js"></script>
+<script src="/assets/docs.js"></script>
+</body>
+</html>

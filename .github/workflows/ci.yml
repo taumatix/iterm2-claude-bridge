@@ -84,3 +84,15 @@ jobs:
 
       - name: Build the command
         run: go build ./cmd/...
+
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+
+      - name: The website is up to date
+        run: go run github.com/taumatix/taumatix.github.io/sitegen@v0.1.0 -dir site -check

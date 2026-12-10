@@ -5,6 +5,8 @@ which of your Claude sessions is working, waiting for you, or finished — for s
 your Mac. This does the same for sessions running on another machine, inside tmux, over SSH,
 and opens a tab that SSHes in and attaches when you click one.
 
+Documentation: <https://iterm2-claude-bridge.taumatix.dev>
+
 [![CI](https://github.com/taumatix/iterm2-claude-bridge/actions/workflows/ci.yml/badge.svg)](https://github.com/taumatix/iterm2-claude-bridge/actions/workflows/ci.yml)
 
 > No automated test here talks to a real iTerm2 or a real SSH server. The hook recording a status

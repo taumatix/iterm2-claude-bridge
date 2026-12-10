@@ -1,0 +1,18 @@
+{
+  "repo": "iterm2-claude-bridge",
+  "title": "iterm2-claude-bridge: remote Claude Code sessions in iTerm2",
+  "description": "See which Claude Code sessions on your remote hosts are working, waiting or idle, in an iTerm2 toolbelt panel, and click one to attach to its tmux session over SSH.",
+  "headline": "Your *remote* Claude Code sessions, in iTerm2",
+  "lede": "A toolbelt panel on your Mac lists the Claude Code sessions running on other machines and shows which ones need you. Click one to open a tab that SSHes in and attaches to its tmux session.",
+  "status": "experimental",
+  "license": "GPL-2.0-or-later",
+  "install": "go install github.com/taumatix/iterm2-claude-bridge/cmd/iterm2-claude-bridge@latest",
+  "footer_note": "Not affiliated with or endorsed by iTerm2 or Anthropic.",
+  "pages": [
+    {"slug": "getting-started", "title": "Get started", "summary": "Install on a remote host and on your Mac, and check each half works.", "nav": true},
+    {"slug": "guides", "title": "Guides", "summary": "Read the panel, watch several hosts, use a jump host, upgrade, uninstall, and fix what does not show up.", "nav": true},
+    {"slug": "reference", "title": "Reference", "summary": "Commands, flags, files, hook events and messages.", "nav": true},
+    {"slug": "how-it-works", "title": "How it works", "summary": "What runs where, how a click becomes a tab, and what is protected."},
+    {"slug": "limits", "title": "Limits and stability", "summary": "What has not been tested, known gaps, versioning and upstream pins."}
+  ]
+}

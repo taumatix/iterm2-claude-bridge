@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Get started | iterm2-claude-bridge</title>
+  <meta name="description" content="Install on a remote host and on your Mac, and check each half works.">
+  <link rel="canonical" href="https://iterm2-claude-bridge.taumatix.dev/getting-started/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <meta property="og:title" content="iterm2-claude-bridge: remote Claude Code sessions in iTerm2">
+  <meta property="og:description" content="See which Claude Code sessions on your remote hosts are working, waiting or idle, in an iTerm2 toolbelt panel, and click one to attach to its tmux session over SSH.">
+  <meta property="og:image" content="https://taumatix.dev/assets/og.png">
+  <meta property="og:url" content="https://iterm2-claude-bridge.taumatix.dev/getting-started/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/docs.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/">
+      <img src="/assets/logo.png" width="32" height="32" alt="">
+      iterm2-claude-bridge <small>by Taumatix</small>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="/getting-started/">Get started</a>
+      <a href="/guides/">Guides</a>
+      <a href="/reference/">Reference</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+    <div class="header-actions">
+      <a class="btn" href="https://github.com/taumatix/iterm2-claude-bridge">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+      <button class="btn icon-btn" id="theme" type="button" aria-label="Toggle colour theme">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1a7 7 0 1 0 0 14V1z"/><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main>
+<div class="wrap docs">
+  <aside class="side">
+    <details open>
+      <summary>Documentation</summary>
+      <ul>
+        <li><a href="/">Overview</a></li>
+        <li><a href="/getting-started/" aria-current="page">Get started</a></li>
+        <li><a href="/guides/">Guides</a></li>
+        <li><a href="/reference/">Reference</a></li>
+        <li><a href="/how-it-works/">How it works</a></li>
+        <li><a href="/limits/">Limits and stability</a></li>
+        </ul>
+    </details>
+  </aside>
+  <article class="content">
+    <h1>Get started</h1>
+    <nav class="toc" aria-label="On this page"><a href="#what-you-need">What you need</a><a href="#1-install-on-the-remote-host">1. Install on the remote host</a><a href="#2-check-the-host-is-recording">2. Check the host is recording</a><a href="#3-set-up-the-mac">3. Set up the Mac</a><a href="#4-watch">4. Watch</a></nav>
+    <h2 id="what-you-need">What you need</h2>
+<p>On your Mac:</p>
+<ul>
+<li>iTerm2.</li>
+<li><code>ssh</code> access to each remote host with a key, so that <code>ssh -o BatchMode=yes build-box true</code>
+succeeds without asking for anything. <code>watch</code> cannot type a password or accept a new host key.</li>
+<li>Go 1.27.1 or newer. An older <code>go</code> command fetches it unless <code>GOTOOLCHAIN</code> forbids that.</li>
+</ul>
+<p>On each remote host (Linux or macOS):</p>
+<ul>
+<li>Claude Code, run inside tmux.</li>
+<li>Go 1.27.1 or newer.</li>
+<li><code>ps</code>, used to notice a Claude process that has exited.</li>
+</ul>
+<h2 id="1-install-on-the-remote-host">1. Install on the remote host</h2>
+<pre><code class="language-sh">go install github.com/taumatix/iterm2-claude-bridge/cmd/iterm2-claude-bridge@latest
+</code></pre>
+<p><code>go install</code> puts the binary in <code>$(go env GOPATH)/bin</code>, usually <code>~/go/bin</code>. Claude Code and <code>ssh</code>
+may not have that directory on their <code>PATH</code>, so these steps use the full path.</p>
+<p>Preview the change to <code>~/.claude/settings.json</code>. This prints the merged file and writes nothing:</p>
+<pre><code class="language-sh">BRIDGE=&quot;$(go env GOPATH)/bin/iterm2-claude-bridge&quot;
+&quot;$BRIDGE&quot; install-hooks --command &quot;$BRIDGE&quot;
+</code></pre>
+<p>Then write it:</p>
+<pre><code class="language-sh">&quot;$BRIDGE&quot; install-hooks --command &quot;$BRIDGE&quot; --write
+</code></pre>
+<pre><code>Wrote /home/you/.claude/settings.json (9 hook event(s) added).
+Start Claude Code there, then run &quot;iterm2-claude-bridge list&quot; to check it is recording.
+</code></pre>
+<p>Your other settings and hooks are kept. If the file existed, the old one is now
+<code>settings.json.bak</code>. Copy that backup elsewhere if you want to keep it, because the next <code>--write</code>
+overwrites it.</p>
+<h2 id="2-check-the-host-is-recording">2. Check the host is recording</h2>
+<p>Start a new Claude Code session inside tmux, send it a prompt, then run:</p>
+<pre><code class="language-sh">&quot;$(go env GOPATH)/bin/iterm2-claude-bridge&quot; list
+</code></pre>
+<pre><code>working   b81d04f6                      work                  /srv/api
+</code></pre>
+<p>The columns are status, Claude session id (real ones are longer), tmux session and working
+directory. If it says <code>No sessions recorded</code>, see
+<a href="/guides/#nothing-is-recorded-on-the-host">Nothing is recorded</a>.</p>
+<h2 id="3-set-up-the-mac">3. Set up the Mac</h2>
+<p>Install the same way:</p>
+<pre><code class="language-sh">go install github.com/taumatix/iterm2-claude-bridge/cmd/iterm2-claude-bridge@latest
+</code></pre>
+<p>In iTerm2, turn on <strong>Settings &gt; General &gt; Magic &gt; Enable Python API</strong>.</p>
+<p>Check that the Mac can run the remote half, using the host name from your <code>~/.ssh/config</code>:</p>
+<pre><code class="language-sh">ssh -o BatchMode=yes build-box '$HOME/go/bin/iterm2-claude-bridge --version'
+</code></pre>
+<pre><code>iterm2-claude-bridge version v0.6.1
+</code></pre>
+<h2 id="4-watch">4. Watch</h2>
+<pre><code class="language-sh">&quot;$(go env GOPATH)/bin/iterm2-claude-bridge&quot; watch --host build-box \
+  --remote-command '$HOME/go/bin/iterm2-claude-bridge stream'
+</code></pre>
+<p>Keep the single quotes: <code>$HOME</code> has to be expanded on the remote host. If the binary is already on
+the <code>PATH</code> of a non-interactive SSH session there, leave out <code>--remote-command</code>.</p>
+<p>The first run asks for permission in iTerm2, and macOS may ask whether the program may control
+iTerm2. The <strong>Remote Claude</strong> panel then appears in the toolbelt. If you cannot see it, open
+<strong>View &gt; Toolbelt</strong>.</p>
+<p><code>watch</code> runs in the foreground and the panel lasts as long as it does. Press Ctrl-C to stop it.</p>
+<p>Click your session's row. A tab opens in the current window, running <code>ssh</code> and attaching to the tmux
+session. Next: <a href="/guides/#read-the-panel">read the panel</a> and
+<a href="/guides/#watch-several-hosts">list your hosts in a file</a>.</p>
+
+    <nav class="pager" aria-label="Pages">
+      <span></span>
+      <span><a href="/guides/">Guides &rarr;</a></span>
+    </nav>
+  </article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div>&copy; 2026 Taumatix. GPL-2.0-or-later. Not affiliated with or endorsed by iTerm2 or Anthropic.</div>
+    <nav aria-label="Footer">
+      <a href="https://github.com/taumatix/iterm2-claude-bridge">Source</a>
+      <a href="https://github.com/taumatix/iterm2-claude-bridge/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://github.com/taumatix/iterm2-claude-bridge/blob/main/UPSTREAM.md">Upstream pins</a>
+      <a href="https://github.com/taumatix/iterm2-claude-bridge/blob/main/ROADMAP.md">Roadmap</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+  </div>
+</footer>
+<script src="/assets/site.js"></script>
+<script src="/assets/docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reference | iterm2-claude-bridge</title>
+  <meta name="description" content="Commands, flags, files, hook events and messages.">
+  <link rel="canonical" href="https://iterm2-claude-bridge.taumatix.dev/reference/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <meta property="og:title" content="iterm2-claude-bridge: remote Claude Code sessions in iTerm2">
+  <meta property="og:description" content="See which Claude Code sessions on your remote hosts are working, waiting or idle, in an iTerm2 toolbelt panel, and click one to attach to its tmux session over SSH.">
+  <meta property="og:image" content="https://taumatix.dev/assets/og.png">
+  <meta property="og:url" content="https://iterm2-claude-bridge.taumatix.dev/reference/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/docs.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/">
+      <img src="/assets/logo.png" width="32" height="32" alt="">
+      iterm2-claude-bridge <small>by Taumatix</small>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="/getting-started/">Get started</a>
+      <a href="/guides/">Guides</a>
+      <a href="/reference/">Reference</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+    <div class="header-actions">
+      <a class="btn" href="https://github.com/taumatix/iterm2-claude-bridge">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+      <button class="btn icon-btn" id="theme" type="button" aria-label="Toggle colour theme">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1a7 7 0 1 0 0 14V1z"/><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main>
+<div class="wrap docs">
+  <aside class="side">
+    <details open>
+      <summary>Documentation</summary>
+      <ul>
+        <li><a href="/">Overview</a></li>
+        <li><a href="/getting-started/">Get started</a></li>
+        <li><a href="/guides/">Guides</a></li>
+        <li><a href="/reference/" aria-current="page">Reference</a></li>
+        <li><a href="/how-it-works/">How it works</a></li>
+        <li><a href="/limits/">Limits and stability</a></li>
+        </ul>
+    </details>
+  </aside>
+  <article class="content">
+    <h1>Reference</h1>
+    <nav class="toc" aria-label="On this page"><a href="#commands">Commands</a><a href="#watch">watch</a><a href="#install-hooks">install-hooks</a><a href="#stream-hook-and-list">stream, hook and list</a><a href="#hook-events">Hook events</a><a href="#stream-format">Stream format</a><a href="#messages">Messages</a></nav>
+    <h2 id="commands">Commands</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Runs on</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>install-hooks</code></td>
+<td>remote host</td>
+<td>prints, or with <code>--write</code> saves, the Claude Code hooks</td>
+</tr>
+<tr>
+<td><code>hook</code></td>
+<td>remote host, run by Claude Code</td>
+<td>records one status change from standard input; always exits 0</td>
+</tr>
+<tr>
+<td><code>list</code></td>
+<td>remote host</td>
+<td>prints the latest status of every recorded session</td>
+</tr>
+<tr>
+<td><code>stream</code></td>
+<td>remote host, run over SSH</td>
+<td>writes current state, then changes, as JSON lines</td>
+</tr>
+<tr>
+<td><code>watch</code></td>
+<td>Mac</td>
+<td>follows each host and serves the iTerm2 panel</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>--version</code> prints the version and <code>--help</code> works on every command.</p>
+<h2 id="watch">watch</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--host</code></td>
+<td>none</td>
+<td>a host as named in your SSH config; repeatable</td>
+</tr>
+<tr>
+<td><code>--hosts-file</code></td>
+<td><code>~/.config/iterm2-claude-bridge/hosts</code></td>
+<td>hosts, one per line, <code>#</code> for comments</td>
+</tr>
+<tr>
+<td><code>--remote-command</code></td>
+<td><code>iterm2-claude-bridge stream</code></td>
+<td>how to start the remote half; the remote shell parses it</td>
+</tr>
+<tr>
+<td><code>--ssh</code></td>
+<td><code>ssh</code></td>
+<td>the SSH program</td>
+</tr>
+<tr>
+<td><code>--ssh-arg</code></td>
+<td>none</td>
+<td>an extra argument before the destination; repeatable</td>
+</tr>
+<tr>
+<td><code>--profile</code></td>
+<td>iTerm2's default</td>
+<td>profile for new tabs; their command settings are overridden</td>
+</tr>
+<tr>
+<td><code>--forget-ended-after</code></td>
+<td><code>30s</code></td>
+<td>how long an ended session stays listed</td>
+</tr>
+<tr>
+<td><code>--stale-after</code></td>
+<td><code>10m0s</code></td>
+<td>silence before a working row is marked stale; <code>0</code> disables</td>
+</tr>
+<tr>
+<td><code>--verbose</code></td>
+<td>off</td>
+<td>debug logging</td>
+</tr>
+</tbody>
+</table></div>
+<p>With no <code>--hosts-file</code>, a missing default file is ignored. A file named with the flag must exist.
+<code>$XDG_CONFIG_HOME</code> replaces <code>~/.config</code> when set.</p>
+<h2 id="install-hooks">install-hooks</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--write</code></td>
+<td>off</td>
+<td>modify the settings file instead of printing it</td>
+</tr>
+<tr>
+<td><code>--command</code></td>
+<td><code>iterm2-claude-bridge</code></td>
+<td>how Claude Code should run the program</td>
+</tr>
+<tr>
+<td><code>--settings</code></td>
+<td><code>~/.claude/settings.json</code></td>
+<td>the file to change</td>
+</tr>
+<tr>
+<td><code>--state-dir</code></td>
+<td><code>~/.iterm2-claude-bridge</code></td>
+<td>event log directory, added to the hook command</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each hook has a 5 second timeout. An event that already has an entry containing the <code>--command</code>
+value is left alone. The file is rewritten with its keys sorted and mode <code>0600</code>. If it is a symbolic
+link, <code>--write</code> replaces the link with a regular file. Invalid JSON is refused and left untouched.
+<code>settings.json.bak</code> holds the file as it was before the latest <code>--write</code>.</p>
+<h2 id="stream-hook-and-list">stream, hook and list</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Command</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--state-dir</code></td>
+<td>all three</td>
+<td><code>~/.iterm2-claude-bridge</code></td>
+<td>where <code>events.jsonl</code> is</td>
+</tr>
+<tr>
+<td><code>--verbose</code></td>
+<td><code>hook</code></td>
+<td>off</td>
+<td>say what was recorded</td>
+</tr>
+<tr>
+<td><code>--poll</code></td>
+<td><code>stream</code></td>
+<td><code>1s</code></td>
+<td>how often to read new events</td>
+</tr>
+<tr>
+<td><code>--heartbeat</code></td>
+<td><code>stream</code></td>
+<td><code>1m0s</code></td>
+<td>blank line after this much silence; <code>0</code> disables</td>
+</tr>
+<tr>
+<td><code>--check-processes</code></td>
+<td><code>stream</code></td>
+<td><code>10s</code></td>
+<td>how often to look for an exited Claude; <code>0</code> disables</td>
+</tr>
+</tbody>
+</table></div>
+<p>If you set <code>--state-dir</code> when installing hooks, give <code>watch</code> the matching remote command, for
+example <code>--remote-command 'iterm2-claude-bridge stream --state-dir /var/tmp/bridge'</code>.</p>
+<h2 id="hook-events">Hook events</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Claude Code event</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SessionStart</code>, <code>Stop</code>, <code>StopFailure</code></td>
+<td>idle</td>
+</tr>
+<tr>
+<td><code>UserPromptSubmit</code>, <code>PreToolUse</code>, <code>PostToolUse</code></td>
+<td>working</td>
+</tr>
+<tr>
+<td><code>Notification</code>, <code>PermissionRequest</code></td>
+<td>needs you (<code>waiting</code> in <code>list</code> and the stream)</td>
+</tr>
+<tr>
+<td><code>SessionEnd</code></td>
+<td>ended (<code>gone</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every <code>Notification</code> counts, whatever it is about. Other events are ignored.</p>
+<h2 id="stream-format">Stream format</h2>
+<pre><code>{&quot;hello&quot;:{&quot;protocol&quot;:2,&quot;version&quot;:&quot;v0.6.1&quot;,&quot;check_processes&quot;:true}}
+{&quot;session_id&quot;:&quot;b81d04f6&quot;,&quot;status&quot;:&quot;working&quot;,&quot;at&quot;:&quot;2026-12-10T18:57:14.903635Z&quot;,&quot;tmux&quot;:{&quot;session&quot;:&quot;work&quot;,&quot;window&quot;:&quot;@0&quot;,&quot;pane&quot;:&quot;%0&quot;,&quot;binary&quot;:&quot;/opt/homebrew/bin/tmux&quot;},&quot;cwd&quot;:&quot;/srv/api&quot;,&quot;hook_event&quot;:&quot;UserPromptSubmit&quot;,&quot;process&quot;:{&quot;pid&quot;:10921,&quot;started&quot;:&quot;Thu Dec 10 19:57:14 2026&quot;}}
+</code></pre>
+<h2 id="messages">Messages</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Cause and fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>no hosts to watch</code></td>
+<td>no <code>--host</code> and no hosts in the file</td>
+</tr>
+<tr>
+<td><code>one host per line; per-host settings are not supported yet</code></td>
+<td>a hosts-file line has text after the name</td>
+</tr>
+<tr>
+<td><code>connecting to iTerm2 (is the Python API enabled…)</code></td>
+<td>enable the API in iTerm2's settings</td>
+</tr>
+<tr>
+<td><code>still cannot reach iTerm2</code></td>
+<td>after five failed reconnects: check the API setting and System Settings &gt; Privacy &amp; Security &gt; Automation</td>
+</tr>
+<tr>
+<td><code>host stream ended, will retry</code></td>
+<td>the SSH connection or remote command failed; see the lines above it</td>
+</tr>
+<tr>
+<td><code>iTerm2 is not connected</code> (panel)</td>
+<td>iTerm2 is restarting; click again shortly</td>
+</tr>
+<tr>
+<td><code>not running under tmux</code> (panel)</td>
+<td>nothing to attach to; also shown when you click an ended row</td>
+</tr>
+<tr>
+<td><code>that session is no longer being reported</code> (panel)</td>
+<td>it went away between the redraw and the click</td>
+</tr>
+<tr>
+<td><code>refusing to open a tab: the command contains \(</code> (panel)</td>
+<td>rename the tmux session; iTerm2 would evaluate <code>\(</code> as an expression</td>
+</tr>
+<tr>
+<td><code>command not found: tmux</code> (new tab)</td>
+<td>the host did not report where tmux is; upgrade the program there and let the session report again</td>
+</tr>
+</tbody>
+</table></div>
+
+    <nav class="pager" aria-label="Pages">
+      <span><a href="/guides/">&larr; Guides</a></span>
+      <span><a href="/how-it-works/">How it works &rarr;</a></span>
+    </nav>
+  </article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div>&copy; 2026 Taumatix. GPL-2.0-or-later. Not affiliated with or endorsed by iTerm2 or Anthropic.</div>
+    <nav aria-label="Footer">
+      <a href="https://github.com/taumatix/iterm2-claude-bridge">Source</a>
+      <a href="https://github.com/taumatix/iterm2-claude-bridge/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://github.com/taumatix/iterm2-claude-bridge/blob/main/UPSTREAM.md">Upstream pins</a>
+      <a href="https://github.com/taumatix/iterm2-claude-bridge/blob/main/ROADMAP.md">Roadmap</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+  </div>
+</footer>
+<script src="/assets/site.js"></script>
+<script src="/assets/docs.js"></script>
+</body>
+</html>

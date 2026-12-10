@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How it works | iterm2-claude-bridge</title>
+  <meta name="description" content="What runs where, how a click becomes a tab, and what is protected.">
+  <link rel="canonical" href="https://iterm2-claude-bridge.taumatix.dev/how-it-works/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <meta property="og:title" content="iterm2-claude-bridge: remote Claude Code sessions in iTerm2">
+  <meta property="og:description" content="See which Claude Code sessions on your remote hosts are working, waiting or idle, in an iTerm2 toolbelt panel, and click one to attach to its tmux session over SSH.">
+  <meta property="og:image" content="https://taumatix.dev/assets/og.png">
+  <meta property="og:url" content="https://iterm2-claude-bridge.taumatix.dev/how-it-works/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/docs.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/">
+      <img src="/assets/logo.png" width="32" height="32" alt="">
+      iterm2-claude-bridge <small>by Taumatix</small>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="/getting-started/">Get started</a>
+      <a href="/guides/">Guides</a>
+      <a href="/reference/">Reference</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+    <div class="header-actions">
+      <a class="btn" href="https://github.com/taumatix/iterm2-claude-bridge">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+      <button class="btn icon-btn" id="theme" type="button" aria-label="Toggle colour theme">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1a7 7 0 1 0 0 14V1z"/><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main>
+<div class="wrap docs">
+  <aside class="side">
+    <details open>
+      <summary>Documentation</summary>
+      <ul>
+        <li><a href="/">Overview</a></li>
+        <li><a href="/getting-started/">Get started</a></li>
+        <li><a href="/guides/">Guides</a></li>
+        <li><a href="/reference/">Reference</a></li>
+        <li><a href="/how-it-works/" aria-current="page">How it works</a></li>
+        <li><a href="/limits/">Limits and stability</a></li>
+        </ul>
+    </details>
+  </aside>
+  <article class="content">
+    <h1>How it works</h1>
+    <nav class="toc" aria-label="On this page"><a href="#two-halves-of-one-binary">Two halves of one binary</a><a href="#what-a-click-does">What a click does</a><a href="#noticing-that-claude-has-gone">Noticing that Claude has gone</a><a href="#iterm2-restarts">iTerm2 restarts</a><a href="#what-is-protected">What is protected</a></nav>
+    <h2 id="two-halves-of-one-binary">Two halves of one binary</h2>
+<pre><code> remote host                                      your Mac
+ claude --hook--&gt; events.jsonl                    watch --&gt; toolbelt panel
+                       |                            |             |
+                     stream &lt;------- ssh -----------+           click
+                                                                  |
+ tmux session &quot;work&quot; &lt;--- ssh -t ... tmux attach-session --- new iTerm2 tab
+</code></pre>
+<p>On the remote host, each hook run is a short process that appends one line to
+<code>~/.iterm2-claude-bridge/events.jsonl</code>: status, working directory, tmux session, window and pane,
+and the Claude process id. No daemon runs when nobody is watching.</p>
+<p>On the Mac, <code>watch</code> runs <code>ssh HOST iterm2-claude-bridge stream</code> for each host, with
+<code>BatchMode=yes</code> and a 30 second keepalive. <code>stream</code> replays the latest state of every session, then
+follows the file. Restarting <code>watch</code> therefore loses nothing.</p>
+<h2 id="what-a-click-does">What a click does</h2>
+<ol>
+<li><code>watch</code> looks for an iTerm2 session carrying its tag, the variable
+<code>user.iterm2ClaudeBridge</code>, for this host and tmux session.</li>
+<li>If there is one, it is brought to the front. The tmux window is left as it is.</li>
+<li>Otherwise a tab opens running
+<code>ssh -t -- HOST 'tmux select-window -t @N ; attach-session -t NAME'</code>, with each part quoted, and
+is tagged.</li>
+</ol>
+<p>The tag is on the iTerm2 session, so tabs are still found after <code>watch</code> restarts. Claude sessions
+that share a tmux session share a tab.</p>
+<p>The host reports the absolute path of its tmux and the Mac uses it, because a non-interactive SSH
+session often cannot find a tmux installed by Homebrew.</p>
+<h2 id="noticing-that-claude-has-gone">Noticing that Claude has gone</h2>
+<p>A Claude process that is killed never runs its <code>SessionEnd</code> hook. The hook records the process it
+ran for, as a process id and start time, and <code>stream</code> checks it every ten seconds. When it has
+exited, <code>stream</code> records the session as ended. This happens only while a stream is running, and a
+process that cannot be checked is left alone.</p>
+<h2 id="iterm2-restarts">iTerm2 restarts</h2>
+<p>When iTerm2 quits, for instance to update, <code>watch</code> stays running, reconnects with a delay that grows
+from 1 to 30 seconds, and registers the panel again.</p>
+<h2 id="what-is-protected">What is protected</h2>
+<ul>
+<li>The panel is served on <code>127.0.0.1</code> on a random port and requires a random token, which iTerm2
+receives in the panel's URL. Without the token a web page you visit could post to it.</li>
+<li>Working directories and tmux session names come from another machine. They are HTML-escaped in
+the panel and shell-quoted for both the local and the remote shell.</li>
+<li>A command containing <code>\(</code> is refused, since iTerm2 would evaluate it before any shell saw it.</li>
+<li>The state directory is created <code>0700</code> and the log <code>0600</code>. The log holds working directory paths.</li>
+<li>A remote host you watch can put rows in your panel. Watch hosts you trust.</li>
+</ul>
+
+    <nav class="pager" aria-label="Pages">
+      <span><a href="/reference/">&larr; Reference</a></span>
+      <span><a href="/limits/">Limits and stability &rarr;</a></span>
+    </nav>
+  </article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div>&copy; 2026 Taumatix. GPL-2.0-or-later. Not affiliated with or endorsed by iTerm2 or Anthropic.</div>
+    <nav aria-label="Footer">
+      <a href="https://github.com/taumatix/iterm2-claude-bridge">Source</a>
+      <a href="https://github.com/taumatix/iterm2-claude-bridge/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://github.com/taumatix/iterm2-claude-bridge/blob/main/UPSTREAM.md">Upstream pins</a>
+      <a href="https://github.com/taumatix/iterm2-claude-bridge/blob/main/ROADMAP.md">Roadmap</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+  </div>
+</footer>
+<script src="/assets/site.js"></script>
+<script src="/assets/docs.js"></script>
+</body>
+</html>
