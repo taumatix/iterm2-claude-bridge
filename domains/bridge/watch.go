@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"math"
 	"os/exec"
 	"sync"
 	"time"
@@ -27,6 +28,10 @@ type Backoff struct {
 // reconnect in seconds — and then slowly, so an unreachable host is not
 // hammered.
 var DefaultBackoff = Backoff{Min: time.Second, Max: 2 * time.Minute}
+
+// stableAfter is how long a host's stream has to last for the next retry to
+// start again from Min. A Max shorter than this is used instead.
+const stableAfter = 30 * time.Second
 
 // Next returns the delay after n consecutive failures, doubling from Min up to
 // Max. An unset Backoff falls back to [DefaultBackoff], so a zero value is
@@ -154,9 +159,15 @@ func (w *Watcher) Watch(ctx context.Context, hosts []string) {
 func (w *Watcher) watchHost(ctx context.Context, host string) {
 	failures := 0
 	for ctx.Err() == nil {
+		started := time.Now()
 		err := w.streamOnce(ctx, host)
 		if ctx.Err() != nil {
 			return
+		}
+		// A stream that stayed up was working, so what ends it is a new problem
+		// and not one more in the run of failures before it.
+		if time.Since(started) >= min(stableAfter, w.backoff().Next(math.MaxInt32)) {
+			failures = 0
 		}
 
 		// The stream ending means this program no longer knows the state of that

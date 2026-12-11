@@ -15,11 +15,8 @@ are fakes.
 [UPSTREAM.md](https://github.com/taumatix/iterm2-claude-bridge/blob/main/UPSTREAM.md) records each
 of these in detail.
 
-## Known gaps in v0.6.1
+## Known gaps in v0.6.2
 
-- **Reconnect delay does not reset.** The wait before reconnecting to a host doubles from 1 second
-  to 2 minutes, and a successful connection does not bring it back down. After several drops, a
-  host can take 2 minutes to return. Restarting `watch` resets it.
 - **Ended sessions are replayed.** The log keeps one line for every session it has seen, so each
   time a stream connects, old ended sessions show for 30 seconds.
 - **Hand-opened tabs are not found.** A click opens a second tab attached to the same tmux session.
@@ -44,7 +41,7 @@ unknown ones are ignored.
 
 ## What it is built against
 
-v0.6.1 uses [iterm2-go](https://github.com/taumatix/iterm2-go) v0.6.0. It depends on Claude Code's
+v0.6.2 uses [iterm2-go](https://github.com/taumatix/iterm2-go) v0.10.0. It depends on Claude Code's
 hook event names, iTerm2's profile keys, tmux and OpenSSH. A renamed hook event would not raise an
 error: sessions would stop changing state. The checked versions and dates are in
 [UPSTREAM.md](https://github.com/taumatix/iterm2-claude-bridge/blob/main/UPSTREAM.md).

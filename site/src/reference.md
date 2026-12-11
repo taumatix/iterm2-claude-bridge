@@ -68,7 +68,7 @@ Every `Notification` counts, whatever it is about. Other events are ignored.
 ## Stream format
 
 ```
-{"hello":{"protocol":2,"version":"v0.6.1","check_processes":true}}
+{"hello":{"protocol":2,"version":"v0.6.2","check_processes":true}}
 {"session_id":"b81d04f6","status":"working","at":"2026-12-10T18:57:14.903635Z","tmux":{"session":"work","window":"@0","pane":"%0","binary":"/opt/homebrew/bin/tmux"},"cwd":"/srv/api","hook_event":"UserPromptSubmit","process":{"pid":10921,"started":"Thu Dec 10 19:57:14 2026"}}
 ```
 

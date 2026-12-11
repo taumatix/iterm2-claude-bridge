@@ -77,7 +77,7 @@ ssh -o BatchMode=yes build-box '$HOME/go/bin/iterm2-claude-bridge --version'
 ```
 
 ```
-iterm2-claude-bridge version v0.6.1
+iterm2-claude-bridge version v0.6.2
 ```
 
 ## 4. Watch

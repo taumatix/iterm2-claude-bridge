@@ -57,7 +57,7 @@
   </aside>
   <article class="content">
     <h1>Limits and stability</h1>
-    <nav class="toc" aria-label="On this page"><a href="#not-tested-against-the-real-thing">Not tested against the real thing</a><a href="#known-gaps-in-v061">Known gaps in v0.6.1</a><a href="#versions">Versions</a><a href="#what-it-is-built-against">What it is built against</a><a href="#licence">Licence</a></nav>
+    <nav class="toc" aria-label="On this page"><a href="#not-tested-against-the-real-thing">Not tested against the real thing</a><a href="#known-gaps-in-v062">Known gaps in v0.6.2</a><a href="#versions">Versions</a><a href="#what-it-is-built-against">What it is built against</a><a href="#licence">Licence</a></nav>
     <h2 id="not-tested-against-the-real-thing">Not tested against the real thing</h2>
 <p>The tests use a real tmux, the built binary, a real shell and a real HTTP server. iTerm2 and SSH
 are fakes.</p>
@@ -73,11 +73,8 @@ working.</li>
 </ul>
 <p><a href="https://github.com/taumatix/iterm2-claude-bridge/blob/main/UPSTREAM.md">UPSTREAM.md</a> records each
 of these in detail.</p>
-<h2 id="known-gaps-in-v061">Known gaps in v0.6.1</h2>
+<h2 id="known-gaps-in-v062">Known gaps in v0.6.2</h2>
 <ul>
-<li><strong>Reconnect delay does not reset.</strong> The wait before reconnecting to a host doubles from 1 second
-to 2 minutes, and a successful connection does not bring it back down. After several drops, a
-host can take 2 minutes to return. Restarting <code>watch</code> resets it.</li>
 <li><strong>Ended sessions are replayed.</strong> The log keeps one line for every session it has seen, so each
 time a stream connects, old ended sessions show for 30 seconds.</li>
 <li><strong>Hand-opened tabs are not found.</strong> A click opens a second tab attached to the same tmux session.</li>
@@ -97,7 +94,7 @@ upgrading.</p>
 <p>The Mac and the hosts do not have to run the same version. Fields in the stream are only added, and
 unknown ones are ignored.</p>
 <h2 id="what-it-is-built-against">What it is built against</h2>
-<p>v0.6.1 uses <a href="https://github.com/taumatix/iterm2-go">iterm2-go</a> v0.6.0. It depends on Claude Code's
+<p>v0.6.2 uses <a href="https://github.com/taumatix/iterm2-go">iterm2-go</a> v0.10.0. It depends on Claude Code's
 hook event names, iTerm2's profile keys, tmux and OpenSSH. A renamed hook event would not raise an
 error: sessions would stop changing state. The checked versions and dates are in
 <a href="https://github.com/taumatix/iterm2-claude-bridge/blob/main/UPSTREAM.md">UPSTREAM.md</a>.</p>
