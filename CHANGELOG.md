@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-12-11
+
+### Fixed
+
+- **A host comes back quickly again after a dropped connection.** The wait before reconnecting
+  doubled with every drop for the life of `watch`, so after a few a host could take two minutes to
+  reappear. A connection that stayed up for 30 seconds now starts the wait over at one second.
+
+### Changed
+
+- Built with iterm2-go v0.10.0 (iTerm2 protocol 1.24).
+
 ## [0.6.1] - 2026-10-05
 
 ### Fixed

@@ -42,7 +42,7 @@ No inbound ports, no daemon to expose: the only channel is an SSH connection you
 Go 1.27.1 or newer, on both sides.
 
 ```sh
-go install github.com/taumatix/iterm2-claude-bridge/cmd/iterm2-claude-bridge@v0.6.1
+go install github.com/taumatix/iterm2-claude-bridge/cmd/iterm2-claude-bridge@v0.6.2
 ```
 
 `go install` puts the binary in `$(go env GOPATH)/bin`, usually `~/go/bin`. Claude Code's hooks
