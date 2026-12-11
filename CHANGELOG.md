@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- **Running `install-hooks --write` again fixes the hook instead of doubling it.** With the bare
+  name written first, a second run with `--command /full/path` left both entries and the bare one kept
+  failing. It now swaps the program in the existing hook and keeps its timeout and flags. Adding
+  `--state-dir` on a re-run adds it to the hook; before, nothing changed. The message says
+  "added or updated".
+
 ## [0.6.2] - 2026-12-11
 
 ### Fixed

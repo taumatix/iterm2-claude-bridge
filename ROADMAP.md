@@ -30,17 +30,15 @@ What no run has reported either way:
 - Whether the three properties added on 2026-09-26 are accepted: `"Run Command In Login Shell"`,
   `window_id` from a `FocusRequest`, and the `\(` refusal.
 
-## 2. Re-running `install-hooks` with a full path duplicates every hook
+## 2. A re-run of `install-hooks` with a different `--state-dir` leaves the old one
 
-**Symptom:** `settings.json` holds two hooks per event, and the one naming a bare
-`iterm2-claude-bridge` that Claude Code cannot find keeps failing on every event.
+**Symptom:** the hook keeps writing to the first state directory while `list` reads the new one, so
+the host reports nothing.
 
-**Trigger:** `install-hooks --write`, then `install-hooks --write --command /full/path/...`, which is
-the natural fix when nothing is recorded. An existing entry is recognised only if it contains the
-new `--command` value. The reverse also surprises: re-running to add `--state-dir` reports
-`0 hook event(s) added` and changes nothing.
+**Trigger:** `install-hooks --write --state-dir /a`, then again with `--state-dir /b`. A hook that
+already has a `--state-dir` is left alone, whatever its value.
 
-**Established:** reproduced with v0.6.1 against a temporary home: 9 hooks became 18.
+**Established:** read, in `ownHookCommand`; not reproduced.
 
 ## 3. `install-hooks --write` loses the first backup and replaces a symlinked settings file
 
