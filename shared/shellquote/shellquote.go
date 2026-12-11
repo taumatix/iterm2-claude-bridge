@@ -65,3 +65,62 @@ func isSafe(s string) bool {
 	}
 	return true
 }
+
+// FirstWord splits a shell command line into its first word, with quoting
+// removed, and the raw text after it. ok is false for an empty line or one whose
+// first word has an unterminated quote.
+//
+// It reads the quoting Word writes and the plain forms a person types: single
+// quotes, double quotes (without expansion) and a backslash outside quotes. It
+// does not expand anything, so a word that holds `$HOME` comes back as the
+// literal text.
+func FirstWord(s string) (word, rest string, ok bool) {
+	i := 0
+	for i < len(s) && (s[i] == ' ' || s[i] == '\t') {
+		i++
+	}
+	if i == len(s) {
+		return "", "", false
+	}
+	var b strings.Builder
+	for i < len(s) {
+		c := s[i]
+		switch {
+		case c == ' ' || c == '\t' || c == '\n':
+			return b.String(), s[i:], true
+		case c == '\'':
+			end := strings.IndexByte(s[i+1:], '\'')
+			if end < 0 {
+				return "", "", false
+			}
+			b.WriteString(s[i+1 : i+1+end])
+			i += end + 2
+		case c == '"':
+			i++
+			for {
+				if i >= len(s) {
+					return "", "", false
+				}
+				if s[i] == '"' {
+					i++
+					break
+				}
+				if s[i] == '\\' && i+1 < len(s) && strings.IndexByte("$`\"\\\n", s[i+1]) >= 0 {
+					i++
+				}
+				b.WriteByte(s[i])
+				i++
+			}
+		case c == '\\':
+			if i+1 >= len(s) {
+				return "", "", false
+			}
+			b.WriteByte(s[i+1])
+			i += 2
+		default:
+			b.WriteByte(c)
+			i++
+		}
+	}
+	return b.String(), "", true
+}

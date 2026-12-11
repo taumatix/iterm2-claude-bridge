@@ -36,7 +36,7 @@ Then write it:
 ```
 
 ```
-Wrote /home/you/.claude/settings.json (9 hook event(s) added).
+Wrote /home/you/.claude/settings.json (9 hook event(s) added or updated).
 Start Claude Code there, then run "iterm2-claude-bridge list" to check it is recording.
 ```
 

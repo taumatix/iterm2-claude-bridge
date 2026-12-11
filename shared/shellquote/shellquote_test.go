@@ -169,3 +169,33 @@ func TestWordsQuotesEachSeparately(t *testing.T) {
 	line := shellquote.Words("tmux", "select-window", "-t", "@3", ";", "attach-session", "-t", "a b")
 	assert.Equal(t, `tmux select-window -t @3 ';' attach-session -t 'a b'`, line)
 }
+
+func TestFirstWordReadsWhatWordWrites(t *testing.T) {
+	for _, first := range []string{"plain", "with space", "it's", `a"b`, `$HOME`, "tab\there", "ünï"} {
+		word, rest, ok := shellquote.FirstWord(shellquote.Word(first) + " hook --state-dir x")
+		require.True(t, ok, first)
+		assert.Equal(t, first, word)
+		assert.Equal(t, " hook --state-dir x", rest)
+	}
+}
+
+func TestFirstWordReadsAPersonsQuoting(t *testing.T) {
+	for line, want := range map[string]string{
+		`"/Users/First Last/bin/x" hook`: "/Users/First Last/bin/x",
+		`/Users/First\ Last/bin/x hook`:  "/Users/First Last/bin/x",
+		`  x hook`:                       "x",
+		`'a'"b"c hook`:                   "abc",
+	} {
+		word, rest, ok := shellquote.FirstWord(line)
+		require.True(t, ok, line)
+		assert.Equal(t, want, word, line)
+		assert.Equal(t, " hook", rest, line)
+	}
+}
+
+func TestFirstWordRefusesWhatItCannotRead(t *testing.T) {
+	for _, line := range []string{"", "   ", "'open hook", `"open hook`, `trailing\`} {
+		_, _, ok := shellquote.FirstWord(line)
+		assert.False(t, ok, line)
+	}
+}

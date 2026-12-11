@@ -70,8 +70,9 @@ Then use Claude there inside tmux, and check it recorded something:
 ```
 
 If that is empty, check the `command` in `settings.json`. If it is a bare `iterm2-claude-bridge`,
-remove those hook entries before installing again with the full path: `install-hooks` would
-otherwise add a second set and leave the failing one.
+install again with `--command` and the full path: from the release after 0.6.2 that replaces the
+bare name in each hook. Up to 0.6.2 it added a second set and left the failing one, so remove the
+old entries first.
 
 ### On your Mac
 

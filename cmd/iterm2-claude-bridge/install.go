@@ -67,7 +67,7 @@ Run this on each remote host, not on the Mac.`,
 			}
 
 			if !write {
-				fmt.Fprintf(out, "// %s, with %d hook event(s) added\n", path, added)
+				fmt.Fprintf(out, "// %s, with %d hook event(s) added or updated\n", path, added)
 				fmt.Fprintf(out, "%s\n\n", rendered)
 				fmt.Fprintln(out, "Nothing has been changed. Re-run with --write to apply it.")
 				return nil
@@ -76,7 +76,7 @@ Run this on each remote host, not on the Mac.`,
 			if err := writeSettings(path, rendered); err != nil {
 				return err
 			}
-			fmt.Fprintf(out, "Wrote %s (%d hook event(s) added).\n", path, added)
+			fmt.Fprintf(out, "Wrote %s (%d hook event(s) added or updated).\n", path, added)
 			fmt.Fprintln(out, "Start Claude Code there, then run \"iterm2-claude-bridge list\" to check it is recording.")
 			return nil
 		},
@@ -121,10 +121,13 @@ func readSettings(path string) (map[string]any, error) {
 }
 
 // mergeHooks adds this program's hooks to settings, leaving everything else
-// alone, and reports how many events it added an entry to.
+// alone, and reports how many events it added an entry to or changed one of.
 //
-// An event that already has this program's hook is left untouched, so running
-// install-hooks twice does not double every report.
+// An event that already has this program's hook does not get a second one, so
+// running install-hooks twice does not double every report. If the hook found
+// names the program differently (the bare name, where the caller now passes a
+// full path) the program is swapped and the rest of the command kept; a state
+// directory the caller names is added when the hook has none.
 func mergeHooks(settings map[string]any, command, stateDir string) (map[string]any, int) {
 	// Claude Code runs a hook command through a shell, so a path containing a
 	// space has to arrive as one word. Both of these come from flags, and the
@@ -145,7 +148,10 @@ func mergeHooks(settings map[string]any, command, stateDir string) (map[string]a
 	added := 0
 	for _, event := range session.HookEventsReported() {
 		entries, _ := hooks[event].([]any)
-		if hooksAlreadyMention(entries, command) {
+		if found, changed := refreshOwnHook(entries, command, stateDir); found {
+			if changed {
+				added++
+			}
 			continue
 		}
 		entry := map[string]any{
@@ -163,11 +169,16 @@ func mergeHooks(settings map[string]any, command, stateDir string) (map[string]a
 	return settings, added
 }
 
-// hooksAlreadyMention reports whether any entry already runs command.
+// refreshOwnHook looks for this program's hook among entries. found reports
+// whether there is one; changed whether its command was rewritten.
 //
-// The check is on the command rather than an exact match, so a user who edited
-// the timeout or added a flag does not get a second copy.
-func hooksAlreadyMention(entries []any, command string) bool {
+// A hook is this program's when its command is the program, under any path,
+// followed by "hook". That is how a bare `iterm2-claude-bridge hook` is
+// recognised when the caller now names `/opt/bin/iterm2-claude-bridge`. Only the
+// program word is replaced and a missing --state-dir added, so a timeout or a
+// flag the user edited in stays. A command that merely contains the program's
+// name (a wrapper script, say) counts as found and is left as it is.
+func refreshOwnHook(entries []any, command, stateDir string) (found, changed bool) {
 	for _, raw := range entries {
 		entry, ok := raw.(map[string]any)
 		if !ok {
@@ -179,12 +190,39 @@ func hooksAlreadyMention(entries []any, command string) bool {
 			if !ok {
 				continue
 			}
-			if existing, ok := hook["command"].(string); ok && containsCommand(existing, command) {
-				return true
+			existing, ok := hook["command"].(string)
+			if !ok {
+				continue
+			}
+			if rewritten, own := ownHookCommand(existing, command, stateDir); own {
+				found = true
+				if rewritten != existing {
+					hook["command"] = rewritten
+					changed = true
+				}
+			} else if containsCommand(existing, command) {
+				found = true
 			}
 		}
 	}
-	return false
+	return found, changed
+}
+
+// ownHookCommand reports whether existing runs this program's hook, and returns
+// it with command as the program and stateDir added if it names none.
+func ownHookCommand(existing, command, stateDir string) (rewritten string, own bool) {
+	program, rest, ok := shellquote.FirstWord(existing)
+	if !ok || filepath.Base(program) != filepath.Base(command) {
+		return "", false
+	}
+	subcommand, _, ok := shellquote.FirstWord(rest)
+	if !ok || subcommand != "hook" {
+		return "", false
+	}
+	if stateDir != "" && !strings.Contains(rest, "--state-dir") {
+		rest += " " + shellquote.Words("--state-dir", stateDir)
+	}
+	return shellquote.Word(command) + rest, true
 }
 
 // writeSettings backs the file up and replaces it atomically.
