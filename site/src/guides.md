@@ -58,8 +58,8 @@ Run `iterm2-claude-bridge list` there. If it is empty:
 3. If you installed with `--state-dir`, pass the same `--state-dir` to `list`.
 
 If the first run wrote the bare name, run `install-hooks --write` again with `--command` and the
-full path. After 0.6.2 that swaps the program in each hook and keeps the rest, and a re-run that adds
-`--state-dir` adds it to the existing hook. In 0.6.2 and earlier a re-run added a second set of
+full path. After 0.6.2 that swaps the program in each hook and keeps the rest, and a re-run with
+`--state-dir` adds it to the existing hook, or replaces the directory it names. In 0.6.2 and earlier a re-run added a second set of
 entries and left the bare one failing, or, for `--state-dir`, changed nothing
 (`0 hook event(s) added`). Delete the `iterm2-claude-bridge hook` entries from `settings.json` first
 on those versions.

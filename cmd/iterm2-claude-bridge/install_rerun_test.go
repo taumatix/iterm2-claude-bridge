@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -92,4 +93,93 @@ func TestInstallHooksRerunWithTheFullPathLeavesOneHookPerEvent(t *testing.T) {
 		require.Len(t, commands, 1, event)
 		assert.Contains(t, commands[0], "/opt/bin/iterm2-claude-bridge hook")
 	}
+}
+
+// The reported bug: install-hooks --state-dir /a, then --state-dir /b, left the hook writing to /a
+// while list read /b, so the host showed nothing.
+func TestMergeHooksMovesAHookToANewStateDir(t *testing.T) {
+	first, _ := mergeHooks(map[string]any{}, "/opt/bin/bridge", "/a")
+
+	second, changed := mergeHooks(first, "/opt/bin/bridge", "/b")
+
+	assert.Equal(t, len(session.HookEventsReported()), changed)
+	for _, event := range session.HookEventsReported() {
+		assert.Equal(t, []string{"/opt/bin/bridge hook --state-dir /b"}, hookCommands(t, second, event), event)
+	}
+}
+
+func TestMergeHooksChangesNothingWhenTheStateDirIsTheSame(t *testing.T) {
+	first, _ := mergeHooks(map[string]any{}, "/opt/bin/bridge", "/Users/First Last/state")
+
+	_, changed := mergeHooks(first, "/opt/bin/bridge", "/Users/First Last/state")
+
+	assert.Zero(t, changed, "a quoted directory with a space is the same directory")
+}
+
+func TestMergeHooksMovesAStateDirWhateverWayItWasWritten(t *testing.T) {
+	for name, old := range map[string]string{
+		"equals":  "--state-dir=/old",
+		"quoted":  "--state-dir '/old dir'",
+		"double":  `--state-dir "/old dir"`,
+		"between": "--state-dir /old --verbose",
+	} {
+		t.Run(name, func(t *testing.T) {
+			existing := map[string]any{"hooks": map[string]any{"Stop": []any{
+				map[string]any{"hooks": []any{map[string]any{
+					"type": "command", "command": "/opt/bin/bridge hook " + old, "timeout": 30.0,
+				}}},
+			}}}
+
+			merged, _ := mergeHooks(existing, "/opt/bin/bridge", "/new dir")
+
+			commands := hookCommands(t, merged, "Stop")
+			require.Len(t, commands, 1)
+			assert.Contains(t, commands[0], "'/new dir'")
+			assert.NotContains(t, commands[0], "/old")
+			if name == "between" {
+				assert.True(t, strings.HasSuffix(commands[0], " --verbose"), "other flags stay: %s", commands[0])
+			}
+			hook := merged["hooks"].(map[string]any)["Stop"].([]any)[0].(map[string]any)["hooks"].([]any)[0].(map[string]any)
+			assert.Equal(t, 30.0, hook["timeout"])
+		})
+	}
+}
+
+func TestInstallHooksRerunWithAnotherStateDirLeavesOnlyTheNewOne(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "settings.json")
+	a, b := filepath.Join(dir, "a"), filepath.Join(dir, "b")
+
+	_, err := runCommand(t, "install-hooks", "--write", "--settings", path, "--state-dir", a)
+	require.NoError(t, err)
+	_, err = runCommand(t, "install-hooks", "--write", "--settings", path, "--state-dir", b)
+	require.NoError(t, err)
+
+	body, err := os.ReadFile(path)
+	require.NoError(t, err)
+	var parsed map[string]any
+	require.NoError(t, json.Unmarshal(body, &parsed))
+	for _, event := range session.HookEventsReported() {
+		commands := hookCommands(t, parsed, event)
+		require.Len(t, commands, 1, event)
+		assert.Contains(t, commands[0], b)
+		assert.NotContains(t, commands[0], a)
+	}
+
+	// What the hook now records is what list reads.
+	payload := `{"session_id":"abc123","hook_event_name":"Notification","cwd":"/srv/app"}`
+	_, err = runCommandWithStdin(t, payload, "hook", "--state-dir", b)
+	require.NoError(t, err)
+	out, err := runCommand(t, "list", "--state-dir", b)
+	require.NoError(t, err)
+	assert.Contains(t, out, "abc123")
+}
+
+func TestMergeHooksKeepsAStateDirWhenTheCallerNamesNone(t *testing.T) {
+	first, _ := mergeHooks(map[string]any{}, "/opt/bin/bridge", "/a")
+
+	second, changed := mergeHooks(first, "/opt/bin/bridge", "")
+
+	assert.Zero(t, changed)
+	assert.Equal(t, []string{"/opt/bin/bridge hook --state-dir /a"}, hookCommands(t, second, "Stop"))
 }

@@ -127,7 +127,7 @@ func readSettings(path string) (map[string]any, error) {
 // running install-hooks twice does not double every report. If the hook found
 // names the program differently (the bare name, where the caller now passes a
 // full path) the program is swapped and the rest of the command kept; a state
-// directory the caller names is added when the hook has none.
+// directory the caller names is added when the hook has none, or replaces the one it has.
 func mergeHooks(settings map[string]any, command, stateDir string) (map[string]any, int) {
 	// Claude Code runs a hook command through a shell, so a path containing a
 	// space has to arrive as one word. Both of these come from flags, and the
@@ -175,7 +175,7 @@ func mergeHooks(settings map[string]any, command, stateDir string) (map[string]a
 // A hook is this program's when its command is the program, under any path,
 // followed by "hook". That is how a bare `iterm2-claude-bridge hook` is
 // recognised when the caller now names `/opt/bin/iterm2-claude-bridge`. Only the
-// program word is replaced and a missing --state-dir added, so a timeout or a
+// program word is replaced and --state-dir set to the caller's, so a timeout or a
 // flag the user edited in stays. A command that merely contains the program's
 // name (a wrapper script, say) counts as found and is left as it is.
 func refreshOwnHook(entries []any, command, stateDir string) (found, changed bool) {
@@ -209,7 +209,7 @@ func refreshOwnHook(entries []any, command, stateDir string) (found, changed boo
 }
 
 // ownHookCommand reports whether existing runs this program's hook, and returns
-// it with command as the program and stateDir added if it names none.
+// it with command as the program and, when stateDir is set, that as its --state-dir.
 func ownHookCommand(existing, command, stateDir string) (rewritten string, own bool) {
 	program, rest, ok := shellquote.FirstWord(existing)
 	if !ok || filepath.Base(program) != filepath.Base(command) {
@@ -219,10 +219,58 @@ func ownHookCommand(existing, command, stateDir string) (rewritten string, own b
 	if !ok || subcommand != "hook" {
 		return "", false
 	}
-	if stateDir != "" && !strings.Contains(rest, "--state-dir") {
-		rest += " " + shellquote.Words("--state-dir", stateDir)
+	if stateDir != "" {
+		rest = withStateDir(rest, stateDir)
 	}
 	return shellquote.Word(command) + rest, true
+}
+
+// withStateDir returns the arguments of a hook command with --state-dir set to stateDir: the
+// existing value is replaced, in either the `--state-dir X` or the `--state-dir=X` form, and a
+// command with none gets one appended. Every other word keeps the text it was written with.
+func withStateDir(rest, stateDir string) string {
+	var out strings.Builder
+	remaining := rest
+	found := false
+	for {
+		word, after, ok := shellquote.FirstWord(remaining)
+		if !ok {
+			out.WriteString(remaining)
+			break
+		}
+		text := remaining[:len(remaining)-len(after)]
+		leading := text[:len(text)-len(strings.TrimLeft(text, " \t"))]
+		switch {
+		case word == "--state-dir":
+			value, afterValue, ok := shellquote.FirstWord(after)
+			if !ok {
+				out.WriteString(remaining)
+				return out.String()
+			}
+			found = true
+			if value == stateDir {
+				out.WriteString(text + after[:len(after)-len(afterValue)])
+			} else {
+				out.WriteString(leading + "--state-dir " + shellquote.Word(stateDir))
+			}
+			remaining = afterValue
+		case strings.HasPrefix(word, "--state-dir="):
+			found = true
+			if strings.TrimPrefix(word, "--state-dir=") == stateDir {
+				out.WriteString(text)
+			} else {
+				out.WriteString(leading + "--state-dir=" + shellquote.Word(stateDir))
+			}
+			remaining = after
+		default:
+			out.WriteString(text)
+			remaining = after
+		}
+	}
+	if !found {
+		out.WriteString(" " + shellquote.Words("--state-dir", stateDir))
+	}
+	return out.String()
 }
 
 // writeSettings backs the file up and replaces it atomically.
