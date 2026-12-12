@@ -41,8 +41,7 @@ Start Claude Code there, then run "iterm2-claude-bridge list" to check it is rec
 ```
 
 Your other settings and hooks are kept. If the file existed, the old one is now
-`settings.json.bak`. Copy that backup elsewhere if you want to keep it, because the next `--write`
-overwrites it.
+`settings.json.bak`, and later runs leave that backup as it is.
 
 ## 2. Check the host is recording
 

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -274,16 +275,44 @@ func withStateDir(rest, stateDir string) string {
 }
 
 // writeSettings backs the file up and replaces it atomically.
+//
+// The backup is of the file as it was before this program first changed it: a later write leaves
+// an existing .bak alone, and a write that would change nothing touches nothing. A settings.json
+// that is a symbolic link is written through, so the link and the file it names (a dotfiles
+// repository, say) stay as they were.
 func writeSettings(path string, body []byte) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return fmt.Errorf("creating %s: %w", filepath.Dir(path), err)
 	}
+	body = append(body, '\n')
+
+	real := path
+	if info, err := os.Lstat(path); err == nil && info.Mode()&os.ModeSymlink != 0 {
+		if real, err = filepath.EvalSymlinks(path); err != nil {
+			return fmt.Errorf("following the link %s: %w", path, err)
+		}
+	}
 
 	// Backed up before anything is replaced: this is the user's file, and a merge
 	// this program got wrong should be recoverable.
-	if previous, err := os.ReadFile(path); err == nil {
+	if previous, err := os.ReadFile(real); err == nil {
+		if bytes.Equal(previous, body) {
+			return nil
+		}
 		backup := path + ".bak"
-		if err := os.WriteFile(backup, previous, 0o600); err != nil {
+		f, err := os.OpenFile(backup, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+		switch {
+		case err == nil:
+			_, werr := f.Write(previous)
+			if cerr := f.Close(); werr == nil {
+				werr = cerr
+			}
+			if werr != nil {
+				return fmt.Errorf("backing up %s: %w", path, werr)
+			}
+		case errors.Is(err, os.ErrExist):
+			// The first backup stays: it is the user's original.
+		default:
 			return fmt.Errorf("backing up %s: %w", path, err)
 		}
 	} else if !errors.Is(err, os.ErrNotExist) {
@@ -292,13 +321,13 @@ func writeSettings(path string, body []byte) error {
 
 	// Written to a temporary file and renamed, so a Claude Code that reads it
 	// mid-write sees either the old file or the new one.
-	tmp, err := os.CreateTemp(filepath.Dir(path), ".settings-*.tmp")
+	tmp, err := os.CreateTemp(filepath.Dir(real), ".settings-*.tmp")
 	if err != nil {
 		return fmt.Errorf("creating a temporary file: %w", err)
 	}
 	defer os.Remove(tmp.Name())
 
-	if _, err := tmp.Write(append(body, '\n')); err != nil {
+	if _, err := tmp.Write(body); err != nil {
 		tmp.Close()
 		return fmt.Errorf("writing settings: %w", err)
 	}
@@ -309,7 +338,7 @@ func writeSettings(path string, body []byte) error {
 	if err := tmp.Close(); err != nil {
 		return fmt.Errorf("closing the temporary file: %w", err)
 	}
-	return os.Rename(tmp.Name(), path)
+	return os.Rename(tmp.Name(), real)
 }
 
 // containsCommand reports whether existing invokes command.

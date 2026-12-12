@@ -8,6 +8,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- **`install-hooks --write` keeps your original `settings.json.bak` and a symlinked settings file.** Every
+  `--write` replaced the backup with the file as the previous write left it, so after two runs the
+  original was gone, and a `settings.json` that was a link into a dotfiles repository became a regular
+  file there. The backup is now written once, a run that changes nothing writes nothing, and a link is
+  written through. A backup made by an earlier version is still the one that was last written.
 - **Running `install-hooks --write` again fixes the hook instead of doubling it.** With the bare
   name written first, a second run with `--command /full/path` left both entries and the bare one kept
   failing. It now swaps the program in the existing hook and keeps its timeout and flags. Adding

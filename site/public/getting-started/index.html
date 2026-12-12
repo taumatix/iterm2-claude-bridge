@@ -88,8 +88,7 @@ may not have that directory on their <code>PATH</code>, so these steps use the f
 Start Claude Code there, then run &quot;iterm2-claude-bridge list&quot; to check it is recording.
 </code></pre>
 <p>Your other settings and hooks are kept. If the file existed, the old one is now
-<code>settings.json.bak</code>. Copy that backup elsewhere if you want to keep it, because the next <code>--write</code>
-overwrites it.</p>
+<code>settings.json.bak</code>, and later runs leave that backup as it is.</p>
 <h2 id="2-check-the-host-is-recording">2. Check the host is recording</h2>
 <p>Start a new Claude Code session inside tmux, send it a prompt, then run:</p>
 <pre><code class="language-sh">&quot;$(go env GOPATH)/bin/iterm2-claude-bridge&quot; list
