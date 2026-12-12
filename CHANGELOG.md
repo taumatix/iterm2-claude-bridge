@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- **`install-hooks` names the hooks it could not update.** A hook that runs the program inside another command, such as a wrapper script, is left as written, and `--command` and `--state-dir` cannot reach it. The run reported success and said nothing about it. It now prints each such command and says it was left as it is.
 - **`install-hooks --write` keeps your original `settings.json.bak` and a symlinked settings file.** Every
   `--write` replaced the backup with the file as the previous write left it, so after two runs the
   original was gone, and a `settings.json` that was a link into a dotfiles repository became a regular

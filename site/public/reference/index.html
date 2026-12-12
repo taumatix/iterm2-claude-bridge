@@ -189,7 +189,7 @@
 </table></div>
 <p>Each hook has a 5 second timeout. An event that already has this program's hook, under any path,
 does not get a second one. After 0.6.2 the program in that hook is replaced by <code>--command</code> and a
-<code>--state-dir</code> it lacks is added; its timeout and other flags stay. The file is rewritten with its keys sorted and mode <code>0600</code>. If it is a symbolic
+<code>--state-dir</code> it lacks is added; its timeout and other flags stay. A hook that runs the program inside another command (a wrapper script, <code>env X=1 iterm2-claude-bridge hook</code>) is left as written and named in the output, because <code>--command</code> and <code>--state-dir</code> cannot be applied to it. The file is rewritten with its keys sorted and mode <code>0600</code>. If it is a symbolic
 link, <code>--write</code> changes the file the link points to and leaves the link. Invalid JSON is refused and left untouched.
 <code>settings.json.bak</code> holds the file as it was before the first <code>--write</code>; later ones leave it alone.</p>
 <h2 id="stream-hook-and-list">stream, hook and list</h2>
