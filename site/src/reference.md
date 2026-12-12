@@ -39,8 +39,8 @@ With no `--hosts-file`, a missing default file is ignored. A file named with the
 Each hook has a 5 second timeout. An event that already has this program's hook, under any path,
 does not get a second one. After 0.6.2 the program in that hook is replaced by `--command` and a
 `--state-dir` it lacks is added; its timeout and other flags stay. The file is rewritten with its keys sorted and mode `0600`. If it is a symbolic
-link, `--write` replaces the link with a regular file. Invalid JSON is refused and left untouched.
-`settings.json.bak` holds the file as it was before the latest `--write`.
+link, `--write` changes the file the link points to and leaves the link. Invalid JSON is refused and left untouched.
+`settings.json.bak` holds the file as it was before the first `--write`; later ones leave it alone.
 
 ## stream, hook and list
 

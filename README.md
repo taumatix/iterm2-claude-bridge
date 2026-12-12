@@ -60,7 +60,7 @@ BRIDGE="$(go env GOPATH)/bin/iterm2-claude-bridge"
 It prints by default because `~/.claude/settings.json` is yours and may already hold hooks this
 program knows nothing about. `--write` backs the file up to `settings.json.bak` first, keeps
 every setting it does not understand, and adds nothing when run again with the same `--command`.
-Each `--write` replaces the earlier backup, and a symlinked `settings.json` becomes a regular file.
+The backup is made once and keeps the file as it was before the first `--write`; a `--write` that changes nothing leaves everything alone. A symlinked `settings.json` is written through, so the link stays.
 
 Then use Claude there inside tmux, and check it recorded something:
 
