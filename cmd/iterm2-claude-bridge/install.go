@@ -5,8 +5,10 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -60,7 +62,7 @@ Run this on each remote host, not on the Mac.`,
 				return err
 			}
 
-			merged, added := mergeHooks(existing, command, stateDir)
+			merged, added, left := mergeHooksReport(existing, command, stateDir)
 
 			rendered, err := json.MarshalIndent(merged, "", "  ")
 			if err != nil {
@@ -70,6 +72,7 @@ Run this on each remote host, not on the Mac.`,
 			if !write {
 				fmt.Fprintf(out, "// %s, with %d hook event(s) added or updated\n", path, added)
 				fmt.Fprintf(out, "%s\n\n", rendered)
+				reportWrapped(out, left)
 				fmt.Fprintln(out, "Nothing has been changed. Re-run with --write to apply it.")
 				return nil
 			}
@@ -78,6 +81,7 @@ Run this on each remote host, not on the Mac.`,
 				return err
 			}
 			fmt.Fprintf(out, "Wrote %s (%d hook event(s) added or updated).\n", path, added)
+			reportWrapped(out, left)
 			fmt.Fprintln(out, "Start Claude Code there, then run \"iterm2-claude-bridge list\" to check it is recording.")
 			return nil
 		},
@@ -91,6 +95,17 @@ Run this on each remote host, not on the Mac.`,
 	cmd.Flags().StringVar(&settings, "settings", "",
 		"settings.json to modify (default $HOME/.claude/settings.json)")
 	return cmd
+}
+
+// reportWrapped names the hooks that run this program inside another command. They are left as
+// written, so what --command and --state-dir say does not reach them.
+func reportWrapped(out io.Writer, left []string) {
+	for _, command := range left {
+		fmt.Fprintf(out, "Left as it is, because it runs the program inside another command: %s\n", command)
+	}
+	if len(left) > 0 {
+		fmt.Fprintln(out, "That hook is not changed by --command or --state-dir; edit it yourself if it must use them.")
+	}
 }
 
 // readSettings loads settings.json, treating a missing file as empty.
@@ -130,6 +145,13 @@ func readSettings(path string) (map[string]any, error) {
 // full path) the program is swapped and the rest of the command kept; a state
 // directory the caller names is added when the hook has none, or replaces the one it has.
 func mergeHooks(settings map[string]any, command, stateDir string) (map[string]any, int) {
+	merged, added, _ := mergeHooksReport(settings, command, stateDir)
+	return merged, added
+}
+
+// mergeHooksReport is mergeHooks that also returns the commands of hooks it found but could not
+// update because they run the program inside another command, each once.
+func mergeHooksReport(settings map[string]any, command, stateDir string) (map[string]any, int, []string) {
 	// Claude Code runs a hook command through a shell, so a path containing a
 	// space has to arrive as one word. Both of these come from flags, and the
 	// default state directory is under $HOME — which on macOS is routinely
@@ -147,9 +169,16 @@ func mergeHooks(settings map[string]any, command, stateDir string) (map[string]a
 	}
 
 	added := 0
+	var left []string
 	for _, event := range session.HookEventsReported() {
 		entries, _ := hooks[event].([]any)
-		if found, changed := refreshOwnHook(entries, command, stateDir); found {
+		found, changed, wrapped := refreshOwnHook(entries, command, stateDir)
+		for _, w := range wrapped {
+			if !slices.Contains(left, w) {
+				left = append(left, w)
+			}
+		}
+		if found {
 			if changed {
 				added++
 			}
@@ -167,7 +196,7 @@ func mergeHooks(settings map[string]any, command, stateDir string) (map[string]a
 	}
 
 	settings["hooks"] = hooks
-	return settings, added
+	return settings, added, left
 }
 
 // refreshOwnHook looks for this program's hook among entries. found reports
@@ -179,7 +208,7 @@ func mergeHooks(settings map[string]any, command, stateDir string) (map[string]a
 // program word is replaced and --state-dir set to the caller's, so a timeout or a
 // flag the user edited in stays. A command that merely contains the program's
 // name (a wrapper script, say) counts as found and is left as it is.
-func refreshOwnHook(entries []any, command, stateDir string) (found, changed bool) {
+func refreshOwnHook(entries []any, command, stateDir string) (found, changed bool, wrapped []string) {
 	for _, raw := range entries {
 		entry, ok := raw.(map[string]any)
 		if !ok {
@@ -203,10 +232,11 @@ func refreshOwnHook(entries []any, command, stateDir string) (found, changed boo
 				}
 			} else if containsCommand(existing, command) {
 				found = true
+				wrapped = append(wrapped, existing)
 			}
 		}
 	}
-	return found, changed
+	return found, changed, wrapped
 }
 
 // ownHookCommand reports whether existing runs this program's hook, and returns

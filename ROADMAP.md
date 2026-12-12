@@ -30,20 +30,7 @@ What no run has reported either way:
 - Whether the three properties added on 2026-09-26 are accepted: `"Run Command In Login Shell"`,
   `window_id` from a `FocusRequest`, and the `\(` refusal.
 
-## 2. A hook wrapped in a script does not follow `--state-dir`
-
-**Symptom:** after `install-hooks --write --state-dir /b`, a hook the user had pointed at a wrapper
-script still writes wherever the wrapper sends it, and the command reports it as up to date.
-
-**Trigger:** a `settings.json` hook whose command mentions the program inside another command, such
-as `/usr/local/bin/with-env iterm2-claude-bridge hook`. `refreshOwnHook` counts it as found and
-leaves it as written, so neither the program path nor the state directory is updated.
-
-**Established:** read, in `refreshOwnHook`'s `containsCommand` branch, while fixing the re-run with
-a different state directory; not reproduced. The open question is whether to say so (a line naming
-the hook it left alone) or to try to edit it.
-
-## 3. Escaping, rather than refusing, a command iTerm2 will evaluate
+## 2. Escaping, rather than refusing, a command iTerm2 will evaluate
 
 A profile's `Command` is an interpolated string — `computeCommandForProfile` evaluates it with
 `iTermExpressionEvaluator`, side effects allowed, before `-componentsInShellCommand` splits it
@@ -65,7 +52,7 @@ running the built command through a real `/bin/sh` with a stub `tmux`, after a s
 had blessed the broken version. The equivalent here needs iTerm2 in the loop, which is why this
 sits behind the entry above rather than in front of it.
 
-## 4. Only a tab this program opened can be found again
+## 3. Only a tab this program opened can be found again
 
 Clicking a row finds an existing tab by a variable this program wrote on tabs it created. Two
 cases it therefore cannot see, both of which a user hits on the first day:
@@ -89,7 +76,7 @@ Two costs to establish before building it:
 - Whether the sequence survives `ssh` and reaches iTerm2 as a session variable at all has not been
   tried. iTerm2's escape-code documentation says nothing about tmux or ssh.
 
-## 5. The chat / diff / code-review peers
+## 4. The chat / diff / code-review peers
 
 iTerm2's own integration puts three sessions one click apart — Chat, Diff and Code Review — and a
 remote session gets none of them. That is the gap a user notices immediately after clicking works.
@@ -120,7 +107,7 @@ evaluated in, so whether the parent session's `user.` variables resolve there is
 Answer that question against a real iTerm2 first. It is one experiment and it decides whether this
 entry is small or is a request to George Nachman.
 
-## 6. Two panels is the wrong answer if iTerm2 will take rows
+## 5. Two panels is the wrong answer if iTerm2 will take rows
 
 Remote sessions appear in their own toolbelt tool beside iTerm2's Session Status, so a user
 watching both local and remote Claude sessions reads two lists. That is a workaround for iTerm2
@@ -131,7 +118,7 @@ third party — a variable, an RPC, anything published. If it can, this becomes 
 program. Until then the second panel is right, because guessing at an internal would break on
 every iTerm2 release.
 
-## 7. Per-host settings
+## 6. Per-host settings
 
 v0.6.0 reads hosts from a file, one per line, and refuses anything after a host name so the syntax
 is free. Per-host settings (a different iTerm2 profile, remote command or ssh arguments) are
@@ -140,7 +127,7 @@ command's quoting decided first: it has spaces and goes through two shells (see 
 Reading hosts from `~/.ssh/config` with a marker is the other half of the original entry, and
 probably not worth a parser for ssh's config grammar.
 
-## 8. Clicking an ended row says it is not running under tmux
+## 7. Clicking an ended row says it is not running under tmux
 
 **Symptom:** a row reading **ended**, for a session that was under tmux, answers a click with "That
 session is not running under tmux, so there is nothing to attach to."
@@ -150,14 +137,14 @@ session as well as for one without tmux, and the page has one message for both.
 
 **Established:** read, in `registry.go` and `panel.html`; not reproduced.
 
-## 9. The panel polls itself every five seconds
+## 8. The panel polls itself every five seconds
 
 A full page reload on a timer is the simplest thing that works and it is wasteful: it re-renders
 while nothing has changed, and a click landing during a reload is lost (worked around by
 cancelling the timer). Server-sent events over the same loopback server would remove both, and
 `Registry.Changed()` already exists to drive them.
 
-## 10. A reconnect that keeps failing is only in a terminal the user may not watch
+## 9. A reconnect that keeps failing is only in a terminal the user may not watch
 
 Since v0.6.1 `watch` warns once, after five failed reconnects (about half a minute), naming the
 API setting and the Automation permission. That warning goes to `watch`'s stderr, which is
@@ -165,7 +152,7 @@ wherever `watch` was started, often a terminal nobody is looking at. A macOS not
 reach the user. Whether it is worth it, and what the failure actually looks like from a process
 iTerm2 did not launch, needs a real run (entry 1).
 
-## 11. `Link` duplicates what iterm2-go's `Persistent` now does
+## 10. `Link` duplicates what iterm2-go's `Persistent` now does
 
 `bridge.Link` reconnects, re-registers the panel and answers `ErrITermUnavailable` while iTerm2 is
 away, because iterm2-go v0.3.0's `Persistent` had no typed methods. v0.4.0 has them, and the

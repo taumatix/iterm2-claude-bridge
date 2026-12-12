@@ -183,3 +183,44 @@ func TestMergeHooksKeepsAStateDirWhenTheCallerNamesNone(t *testing.T) {
 	assert.Zero(t, changed)
 	assert.Equal(t, []string{"/opt/bin/bridge hook --state-dir /a"}, hookCommands(t, second, "Stop"))
 }
+
+// A hook that runs the program inside another command is not this program's own hook to edit, so
+// it is left as written. It used to be left without a word, and the run reported success while
+// the hook kept writing wherever the wrapper sends it.
+func TestInstallHooksSaysWhichWrappedHooksItLeftAlone(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "settings.json")
+	wrapped := "/usr/local/bin/with-env iterm2-claude-bridge hook"
+	require.NoError(t, os.WriteFile(path, []byte(`{"hooks":{"Stop":[{"hooks":[{"type":"command","command":"`+wrapped+`"}]}]}}`), 0o600))
+	state := filepath.Join(dir, "state")
+
+	out, err := runCommand(t, "install-hooks", "--write", "--settings", path, "--state-dir", state)
+	require.NoError(t, err)
+
+	assert.Contains(t, out, wrapped)
+	assert.Contains(t, out, "Left as it is")
+	assert.Contains(t, out, "--state-dir", "it says what the hook may not follow")
+
+	body, err := os.ReadFile(path)
+	require.NoError(t, err)
+	var parsed map[string]any
+	require.NoError(t, json.Unmarshal(body, &parsed))
+	assert.Equal(t, []string{wrapped}, hookCommands(t, parsed, "Stop"), "the wrapped hook is untouched and not doubled")
+}
+
+func TestInstallHooksSaysNothingWhenNoHookIsWrapped(t *testing.T) {
+	dir := t.TempDir()
+	out, err := runCommand(t, "install-hooks", "--write", "--settings", filepath.Join(dir, "s.json"), "--state-dir", dir)
+	require.NoError(t, err)
+	assert.NotContains(t, out, "Left as it is")
+}
+
+func TestMergeHooksReportsTheWrappedHooksItLeaves(t *testing.T) {
+	existing := map[string]any{"hooks": map[string]any{"Stop": []any{
+		map[string]any{"hooks": []any{map[string]any{"type": "command", "command": "env X=1 iterm2-claude-bridge hook"}}},
+	}}}
+
+	_, _, left := mergeHooksReport(existing, "iterm2-claude-bridge", "/state")
+
+	assert.Equal(t, []string{"env X=1 iterm2-claude-bridge hook"}, left)
+}
