@@ -81,8 +81,12 @@ unrefreshed pin cannot hide.
   repo: gnachman/iTerm2
   path: proto/api.proto
   ref: master
-  checked: 2026-11-26
+  checked: 2026-12-12
   note: >-
+    2026-12-12: api.proto changed once since the last check, in eb1658e3 (2026-12-03):
+    optional profile_guid on CreateTabRequest and SplitPaneRequest, and two new
+    CreateTabResponse and SplitPaneResponse statuses. Additive; CreateTabRequest.window_id,
+    FocusRequest and FocusChangedNotification are as described below.
     which window a new tab belongs in. CreateTabRequest.window_id is optional and
     a new window is created without it, which is why every click in v0.1.1 opened
     a window. FocusRequest is empty and FocusResponse returns
