@@ -13,6 +13,10 @@ All notable changes to this project are documented here. The format follows
   failing. It now swaps the program in the existing hook and keeps its timeout and flags. Adding
   `--state-dir` on a re-run adds it to the hook; before, nothing changed. The message says
   "added or updated".
+- **`install-hooks --write --state-dir /b` moves a hook that was installed with `--state-dir /a`.** The
+  hook kept writing to `/a` while `list --state-dir /b` read the other, so the host showed no sessions.
+  The directory in the hook is replaced; its other flags and its timeout stay. A re-run with no
+  `--state-dir` still leaves the hook's alone.
 
 ## [0.6.2] - 2026-12-11
 

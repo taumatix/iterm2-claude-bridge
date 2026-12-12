@@ -30,15 +30,18 @@ What no run has reported either way:
 - Whether the three properties added on 2026-09-26 are accepted: `"Run Command In Login Shell"`,
   `window_id` from a `FocusRequest`, and the `\(` refusal.
 
-## 2. A re-run of `install-hooks` with a different `--state-dir` leaves the old one
+## 2. A hook wrapped in a script does not follow `--state-dir`
 
-**Symptom:** the hook keeps writing to the first state directory while `list` reads the new one, so
-the host reports nothing.
+**Symptom:** after `install-hooks --write --state-dir /b`, a hook the user had pointed at a wrapper
+script still writes wherever the wrapper sends it, and the command reports it as up to date.
 
-**Trigger:** `install-hooks --write --state-dir /a`, then again with `--state-dir /b`. A hook that
-already has a `--state-dir` is left alone, whatever its value.
+**Trigger:** a `settings.json` hook whose command mentions the program inside another command, such
+as `/usr/local/bin/with-env iterm2-claude-bridge hook`. `refreshOwnHook` counts it as found and
+leaves it as written, so neither the program path nor the state directory is updated.
 
-**Established:** read, in `ownHookCommand`; not reproduced.
+**Established:** read, in `refreshOwnHook`'s `containsCommand` branch, while fixing the re-run with
+a different state directory; not reproduced. The open question is whether to say so (a line naming
+the hook it left alone) or to try to edit it.
 
 ## 3. `install-hooks --write` loses the first backup and replaces a symlinked settings file
 

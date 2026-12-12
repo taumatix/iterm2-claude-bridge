@@ -122,8 +122,8 @@ Claude Code's <code>PATH</code> does not include it.</li>
 <li>If you installed with <code>--state-dir</code>, pass the same <code>--state-dir</code> to <code>list</code>.</li>
 </ol>
 <p>If the first run wrote the bare name, run <code>install-hooks --write</code> again with <code>--command</code> and the
-full path. After 0.6.2 that swaps the program in each hook and keeps the rest, and a re-run that adds
-<code>--state-dir</code> adds it to the existing hook. In 0.6.2 and earlier a re-run added a second set of
+full path. After 0.6.2 that swaps the program in each hook and keeps the rest, and a re-run with
+<code>--state-dir</code> adds it to the existing hook, or replaces the directory it names. In 0.6.2 and earlier a re-run added a second set of
 entries and left the bare one failing, or, for <code>--state-dir</code>, changed nothing
 (<code>0 hook event(s) added</code>). Delete the <code>iterm2-claude-bridge hook</code> entries from <code>settings.json</code> first
 on those versions.</p>
