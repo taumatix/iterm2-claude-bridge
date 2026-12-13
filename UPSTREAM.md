@@ -81,7 +81,7 @@ unrefreshed pin cannot hide.
   repo: gnachman/iTerm2
   path: proto/api.proto
   ref: master
-  checked: 2026-12-12
+  checked: 2026-12-14
   note: >-
     2026-12-12: api.proto changed once since the last check, in eb1658e3 (2026-12-03):
     optional profile_guid on CreateTabRequest and SplitPaneRequest, and two new
@@ -191,7 +191,7 @@ unrefreshed pin cannot hide.
   kind: go-module
   module: github.com/taumatix/iterm2-go
   version: v0.10.0
-  checked: 2026-12-11
+  checked: 2026-12-14
   note: >-
     the iTerm2 client. Written by the same author as this program, and its own
     UPSTREAM.md records that its connection layer is not verified against a running
