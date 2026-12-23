@@ -190,10 +190,12 @@ unrefreshed pin cannot hide.
 - name: iterm2-go
   kind: go-module
   module: github.com/taumatix/iterm2-go
-  version: v0.10.0
-  checked: 2026-12-16
+  version: v0.11.0
+  checked: 2026-12-24
   note: >-
-    the iTerm2 client. Written by the same author as this program, and its own
+    the iTerm2 client. v0.11.0 (2026-12-21) removes no exported name; its one behaviour change, an
+    error for a SessionActive subscription to a keystroke, screen, prompt, custom-escape or location
+    event, does not reach this program, which calls neither. Written by the same author as this program, and its own
     UPSTREAM.md records that its connection layer is not verified against a running
     iTerm2 either — so the caveat below is inherited, not independent.
 ```
