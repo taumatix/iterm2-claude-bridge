@@ -15,7 +15,7 @@ are fakes.
 [UPSTREAM.md](https://github.com/taumatix/iterm2-claude-bridge/blob/main/UPSTREAM.md) records each
 of these in detail.
 
-## Known gaps in v0.6.2
+## Known gaps in v0.6.3
 
 - **Ended sessions are replayed.** The log keeps one line for every session it has seen, so each
   time a stream connects, old ended sessions show for 30 seconds.
@@ -41,7 +41,7 @@ unknown ones are ignored.
 
 ## What it is built against
 
-v0.6.2 uses [iterm2-go](https://github.com/taumatix/iterm2-go) v0.10.0. It depends on Claude Code's
+v0.6.3 uses [iterm2-go](https://github.com/taumatix/iterm2-go) v0.11.0. It depends on Claude Code's
 hook event names, iTerm2's profile keys, tmux and OpenSSH. A renamed hook event would not raise an
 error: sessions would stop changing state. The checked versions and dates are in
 [UPSTREAM.md](https://github.com/taumatix/iterm2-claude-bridge/blob/main/UPSTREAM.md).

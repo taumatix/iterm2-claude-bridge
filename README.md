@@ -42,7 +42,7 @@ No inbound ports, no daemon to expose: the only channel is an SSH connection you
 Go 1.27.1 or newer, on both sides.
 
 ```sh
-go install github.com/taumatix/iterm2-claude-bridge/cmd/iterm2-claude-bridge@v0.6.2
+go install github.com/taumatix/iterm2-claude-bridge/cmd/iterm2-claude-bridge@v0.6.3
 ```
 
 `go install` puts the binary in `$(go env GOPATH)/bin`, usually `~/go/bin`. Claude Code's hooks
@@ -70,7 +70,7 @@ Then use Claude there inside tmux, and check it recorded something:
 ```
 
 If that is empty, check the `command` in `settings.json`. If it is a bare `iterm2-claude-bridge`,
-install again with `--command` and the full path: from the release after 0.6.2 that replaces the
+install again with `--command` and the full path: from 0.6.3 that replaces the
 bare name in each hook. Up to 0.6.2 it added a second set and left the failing one, so remove the
 old entries first.
 

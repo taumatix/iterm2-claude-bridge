@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.6.3] - 2026-12-24
+
+Built with iterm2-go v0.11.0, coder/websocket v1.8.16 and golang.org/x/net v0.65.0.
+
 ### Fixed
 
 - **`install-hooks` names the hooks it could not update.** A hook that runs the program inside another command, such as a wrapper script, is left as written, and `--command` and `--state-dir` cannot reach it. The run reported success and said nothing about it. It now prints each such command and says it was left as it is.
@@ -322,7 +326,8 @@ schedule, and which test failed was a property of the scheduler rather than of t
   machine sleeps, the row keeps saying "working" (`ROADMAP.md`, *A session's status goes stale
   when the hook cannot run*).
 
-[Unreleased]: https://github.com/taumatix/iterm2-claude-bridge/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/taumatix/iterm2-claude-bridge/compare/v0.6.3...HEAD
+[0.6.3]: https://github.com/taumatix/iterm2-claude-bridge/releases/tag/v0.6.3
 [0.2.0]: https://github.com/taumatix/iterm2-claude-bridge/releases/tag/v0.2.0
 [0.1.3]: https://github.com/taumatix/iterm2-claude-bridge/releases/tag/v0.1.3
 [0.1.2]: https://github.com/taumatix/iterm2-claude-bridge/releases/tag/v0.1.2

@@ -37,7 +37,7 @@ With no `--hosts-file`, a missing default file is ignored. A file named with the
 | `--state-dir` | `~/.iterm2-claude-bridge` | event log directory, added to the hook command |
 
 Each hook has a 5 second timeout. An event that already has this program's hook, under any path,
-does not get a second one. After 0.6.2 the program in that hook is replaced by `--command` and a
+does not get a second one. From 0.6.3 the program in that hook is replaced by `--command` and a
 `--state-dir` it lacks is added; its timeout and other flags stay. A hook that runs the program inside another command (a wrapper script, `env X=1 iterm2-claude-bridge hook`) is left as written and named in the output, because `--command` and `--state-dir` cannot be applied to it. The file is rewritten with its keys sorted and mode `0600`. If it is a symbolic
 link, `--write` changes the file the link points to and leaves the link. Invalid JSON is refused and left untouched.
 `settings.json.bak` holds the file as it was before the first `--write`; later ones leave it alone.
@@ -69,7 +69,7 @@ Every `Notification` counts, whatever it is about. Other events are ignored.
 ## Stream format
 
 ```
-{"hello":{"protocol":2,"version":"v0.6.2","check_processes":true}}
+{"hello":{"protocol":2,"version":"v0.6.3","check_processes":true}}
 {"session_id":"b81d04f6","status":"working","at":"2026-12-10T18:57:14.903635Z","tmux":{"session":"work","window":"@0","pane":"%0","binary":"/opt/homebrew/bin/tmux"},"cwd":"/srv/api","hook_event":"UserPromptSubmit","process":{"pid":10921,"started":"Thu Dec 10 19:57:14 2026"}}
 ```
 
